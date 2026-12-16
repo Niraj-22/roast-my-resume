@@ -4,9 +4,11 @@ import { FileInput } from '@astryxdesign/core/FileInput'
 import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl'
 import { Blanks } from '../../components/Blanks'
 import demo from '../../demo.json'
-import { Mic } from '../../figures/Mic'
+import { ResumeSheet, type Mark } from '../../components/ResumeSheet'
+import { TopBar } from '../../components/TopBar'
 import type { ApiError } from '../../lib/api'
 import type { Level } from '../../lib/types'
+import sample from '../../sample-resume.json'
 import styles from './landing.module.css'
 
 const MAX_BYTES = 2 * 1024 * 1024
@@ -15,7 +17,13 @@ const HEAT: Record<Level, string> = { mild: 'Mild', spicy: 'Spicy', brutal: 'Bru
 // Problems with the PDF itself belong on the file field. The rest are ours to own.
 const FILE_PROBLEMS = new Set(['not_pdf', 'too_large', 'encrypted', 'broken', 'too_many_pages', 'no_text'])
 
-const [quote, fix] = [demo.roast[1], demo.fixes[0]]
+// The sample's own jokes, each pinned to the line it is about.
+const NOTES = [
+  { phrase: 'Hardworking and passionate team player', joke: demo.roast[0], top: 17.5 },
+  { phrase: 'Responsible for various office tasks', joke: demo.roast[1], top: 35.2 },
+  { phrase: 'internet, email, communication', joke: demo.roast[4], top: 52 },
+]
+const MARKS: Mark[] = NOTES.map(({ phrase }) => ({ phrase }))
 
 interface Props {
   /** What was submitted last time, kept so a failed roast doesn't lose it. */
@@ -46,116 +54,133 @@ export function Landing({ initial, problem, onRoast, onSample }: Props) {
   return (
     <div className={styles.page}>
       <header className={styles.hero}>
-        <span className={styles.wordmark}>Roast My Resume</span>
-        <div className={styles.beam} aria-hidden="true" />
-        <div className={styles.pitch}>
-          <h1 tabIndex={-1}>Your resume is up next.</h1>
-          <p>An AI comedian roasts it out loud, then shows you the fixes.</p>
-        </div>
-        <Mic className={styles.mic} />
+        <div className={styles.side}>
+          <TopBar />
+          <div className={styles.pitch}>
+            <h1 tabIndex={-1}>A comedian marks up your resume.</h1>
+            <p>Hear five jokes about it, then fix every line they landed on.</p>
+          </div>
 
-        <form className={styles.edge} onSubmit={submit} noValidate>
-          <FileInput
-            label="Your resume"
-            description="PDF, 1 or 2 pages, up to 2 MB"
-            placeholder="Choose a PDF or drop it here"
-            accept="application/pdf,.pdf"
-            value={file}
-            onChange={choose}
-            status={error ? { type: 'error', message: error } : undefined}
-            width="100%"
-          />
-          <div className={styles.heat}>
-            <span className={styles.label} aria-hidden="true">
-              How hard should it hit?
-            </span>
-            <SegmentedControl
-              label="How hard should it hit?"
-              value={level}
-              onChange={(value) => setLevel(value as Level)}
-              layout="fill"
-            >
-              {Object.entries(HEAT).map(([value, label]) => (
-                <SegmentedControlItem key={value} value={value} label={label} />
-              ))}
-            </SegmentedControl>
-          </div>
-          <div className={styles.actions}>
-            <Button label="Roast my resume" variant="primary" size="lg" type="submit" width="100%" />
-            <Button label="Watch a sample roast" variant="ghost" size="md" onClick={onSample} width="100%" />
-          </div>
-          {problem && !aboutFile && (
-            <p className={styles.problem} role="alert">
-              {problem.message} The sample roast always works.
+          <form className={styles.form} onSubmit={submit} noValidate>
+            <FileInput
+              label="Your resume"
+              description="PDF, 1 or 2 pages, up to 2 MB"
+              placeholder="Choose a PDF or drop it here"
+              mode="dropzone"
+              accept="application/pdf,.pdf"
+              value={file}
+              onChange={choose}
+              status={error ? { type: 'error', message: error } : undefined}
+              width="100%"
+            />
+            <div className={styles.heat}>
+              <span aria-hidden="true">How hard should it hit?</span>
+              <SegmentedControl
+                label="How hard should it hit?"
+                value={level}
+                onChange={(value) => setLevel(value as Level)}
+                layout="fill"
+              >
+                {Object.entries(HEAT).map(([value, label]) => (
+                  <SegmentedControlItem key={value} value={value} label={label} />
+                ))}
+              </SegmentedControl>
+            </div>
+            {problem && !aboutFile && (
+              <p className={styles.problem} role="alert">
+                {problem.message} The sample roast always works.
+              </p>
+            )}
+            <div className={styles.actions}>
+              <Button label="Roast my resume" variant="primary" size="lg" type="submit" />
+              <Button label="Watch a sample roast" variant="ghost" size="lg" onClick={onSample} />
+            </div>
+            <p className={styles.small}>
+              Contact details come out first, then a third-party AI reads the rest. We never store your resume.
             </p>
-          )}
-          <p className={styles.privacy}>
-            Contact details come out first, then a third-party AI reads the rest. We never store your resume.
-          </p>
-        </form>
+          </form>
+        </div>
+
+        <div className={styles.desk}>
+          <div className={styles.example}>
+            <ResumeSheet pages={sample} marks={MARKS} label="A sample resume with three lines underlined in blue" />
+            {NOTES.map(({ joke, top }) => (
+              <p key={joke} className={styles.note} style={{ top: `${top}%` }}>
+                {joke}
+              </p>
+            ))}
+          </div>
+        </div>
       </header>
 
       <main>
-        <section className={styles.sample}>
-          <blockquote>
-            <p>{quote}</p>
-          </blockquote>
-          <div className={styles.rewrite}>
-            <h2>Then it fixes the line it just mocked.</h2>
-            <dl>
-              <dt>On the resume</dt>
-              <dd className={styles.before}>{fix.before}</dd>
-              <dt>The rewrite</dt>
-              <dd>
-                <Blanks text={fix.after} />
-              </dd>
-            </dl>
+        <section className={styles.fixes}>
+          <div className={styles.intro}>
+            <h2>Every joke has a way out.</h2>
+            <p>
+              Weak lines come back rewritten, with <Blanks text="[gaps]" /> where only you know the number.
+            </p>
           </div>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Your line</th>
+                <th scope="col">The rewrite</th>
+              </tr>
+            </thead>
+            <tbody>
+              {demo.fixes.slice(0, 3).map((fix) => (
+                <tr key={fix.before}>
+                  <td>{fix.before}</td>
+                  <td>
+                    <Blanks text={fix.after} />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </section>
 
         <section className={styles.honest}>
-          <h2>It won’t lie for you.</h2>
+          <h2>It won’t invent a career for you.</h2>
           <div className={styles.rejected}>
             <p>
-              The resume said <q>Worked on spreadsheets when needed</q>.
+              The resume said <q>Worked on spreadsheets when needed</q>. The AI tried this:
             </p>
             <p className={styles.struck}>
               <s>Created and maintained spreadsheets for tracking inventory</s>
             </p>
-            <p>
-              Nobody mentioned inventory, so our checks threw it out. Missing facts become blanks for you to fill.
-            </p>
+            <p>Nobody mentioned inventory, so our checks threw it out before anyone saw it.</p>
           </div>
         </section>
 
-        <section className={styles.privacyTable}>
-          <h2>Where your resume goes.</h2>
-          <table>
-            <tbody>
-              <tr>
-                <th scope="row">Removed first</th>
-                <td>Emails, phone numbers, links, and your name and college when we spot them</td>
-              </tr>
-              <tr>
-                <th scope="row">Sent to a third-party AI</th>
-                <td>The rest of the text</td>
-              </tr>
-              <tr>
-                <th scope="row">Kept by us</th>
-                <td>The heat level, the score and one joke</td>
-              </tr>
-              <tr>
-                <th scope="row">Seen by others</th>
-                <td>Nothing, unless you press Share</td>
-              </tr>
-            </tbody>
-          </table>
+        <section className={styles.route}>
+          <h2>Where your resume goes</h2>
+          <ol>
+            <li>
+              <h3>Your browser</h3>
+              <p>The marked-up page is drawn on your own device.</p>
+            </li>
+            <li>
+              <h3>Our server</h3>
+              <p>Contact details come out, and your name and college when we spot them.</p>
+            </li>
+            <li>
+              <h3>A third-party AI</h3>
+              <p>It reads what’s left and writes the set.</p>
+            </li>
+            <li>
+              <h3>Nowhere else</h3>
+              <p>We keep the heat level, the score and one joke. Sharing is up to you.</p>
+            </li>
+          </ol>
         </section>
       </main>
 
-      <footer className={styles.footer}>
-        <span className={styles.wordmark}>Roast My Resume</span>
-        <p>The jokes come from an AI. Check every rewrite before you send it to a real recruiter.</p>
+      <footer className={`${styles.footer} on-blue`}>
+        <p className={styles.last}>Go on. It can’t be worse than the interview.</p>
+        <Button label="Choose a resume" variant="primary" size="lg" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} />
+        <p className={styles.small}>The jokes come from an AI. Check every rewrite before you send it to a real recruiter.</p>
       </footer>
     </div>
   )

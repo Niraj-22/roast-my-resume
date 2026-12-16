@@ -1,0 +1,110 @@
+/* Hallmark · part of The Blue Pencil, stamped in src/index.css · theme: custom · genre: playful · job: try */
+.screen {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100svh;
+  min-height: 26rem;
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  min-height: 0;
+  border-top: 1px solid var(--line);
+}
+
+.body[data-alone] {
+  grid-template-columns: minmax(0, 62rem);
+  justify-content: center;
+}
+
+.sheet {
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-xl);
+  background: var(--wash);
+  scrollbar-width: thin;
+  scrollbar-color: var(--rail) transparent;
+}
+
+.sheet > * {
+  max-width: 46rem;
+  margin-inline: auto;
+}
+
+.words {
+  position: relative;
+  display: grid;
+  align-content: center;
+  gap: var(--space-lg);
+  min-height: 0;
+  overflow: hidden;
+  padding: var(--space-lg) clamp(1.5rem, 5vw, 5rem) 11rem;
+}
+
+.bar {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm) var(--space-lg);
+  padding: var(--space-md) var(--gutter);
+}
+
+/* The mic stands on the bar, at the edge of the room. */
+.mic {
+  position: absolute;
+  right: calc(var(--gutter) - 2rem);
+  bottom: calc(100% - 1.6rem);
+  width: 17rem;
+  --hairline-stroke: 1.5;
+  --hl-plate: var(--paper);
+  --hl-edge: var(--pencil);
+  --hl-mid: var(--pencil);
+  --hl-lo: var(--rail);
+  --hl-hi: var(--pencil-deep);
+}
+
+@media (max-width: 60rem) {
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 4fr) minmax(0, 5fr);
+  }
+
+  .body[data-alone] {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .sheet {
+    padding: var(--space-md) var(--space-lg);
+  }
+
+  .words {
+    padding: var(--space-md) var(--gutter) var(--space-lg);
+  }
+
+  .mic {
+    display: none;
+  }
+
+  .body[data-alone] + .bar .mic {
+    display: block;
+    width: 13rem;
+  }
+}
+
+/* Sideways phones: the words win. */
+@media (max-width: 60rem) and (max-height: 34rem) {
+  .body {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .body[data-alone] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .screen {
+    min-height: 0;
+  }
+}

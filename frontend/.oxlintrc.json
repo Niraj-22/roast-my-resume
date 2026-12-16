@@ -18,6 +18,6 @@
     "src/figures/kernel.js",
     "src/figures/*.figure.js",
     "src/figures/*.generated.js",
-    "src/theme/club.js"
+    "src/theme/pencil.js"
   ]
 }

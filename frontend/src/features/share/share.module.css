@@ -1,9 +1,7 @@
-/* Hallmark · part of The Stage, stamped in src/index.css · theme: custom · genre: playful · job: try */
+/* Hallmark · part of The Blue Pencil, stamped in src/index.css · theme: custom · genre: playful · job: try */
 .share {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--space-xl) var(--space-2xl);
-  align-items: center;
+  gap: var(--space-xl);
 }
 
 .copy {
@@ -11,17 +9,24 @@
   gap: var(--space-md);
 }
 
+.copy h2 {
+  font-size: var(--text-title);
+  line-height: 1.2;
+}
+
 .copy > p {
-  max-width: 52ch;
+  max-width: 58ch;
+  color: var(--dim);
 }
 
 .copy .link {
-  color: var(--color-accent);
+  color: var(--pencil);
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 
 .copy .problem {
-  color: var(--color-text-error);
+  color: var(--wrong);
   font-weight: 600;
 }
 
@@ -31,48 +36,51 @@
   gap: var(--space-sm);
 }
 
+/* The same split as the real card: the score on blue, the joke on white. */
 .card {
   display: grid;
-  align-content: space-between;
-  gap: var(--space-lg);
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  max-width: 36rem;
   aspect-ratio: 1200 / 630;
   margin: 0;
-  padding: var(--space-lg) var(--space-xl);
-  background: linear-gradient(100deg, var(--velvet) 55%, var(--curtain));
-  border-radius: var(--radius-container);
+  overflow: hidden;
+  background: var(--sheet);
+  border-radius: 6px;
+  box-shadow: var(--shadow-sheet);
 }
 
 .card .joke {
-  color: var(--color-accent);
-  font-family: var(--font-display);
-  font-size: clamp(1.15rem, 2vw, 1.75rem);
-  line-height: 1.15;
+  align-self: center;
+  padding: var(--space-lg);
+  color: var(--pencil);
+  font: 600 clamp(1.05rem, 1.7vw, 1.5rem) / 1.2 var(--font-hand);
   overflow-wrap: break-word;
 }
 
 .card .score {
-  color: var(--color-text-secondary);
+  order: -1;
+  display: grid;
+  align-content: center;
+  gap: var(--space-xs);
+  padding: var(--space-lg);
+  color: var(--on-pencil);
+  background: var(--pencil);
 }
 
 .card strong {
-  color: var(--color-text-primary);
-  font-family: var(--font-display);
-  font-size: clamp(2.5rem, 4.5vw, 4rem);
-  font-weight: 400;
-  line-height: 1;
+  font-size: clamp(3.5rem, 6vw, 5.5rem);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 0.85;
 }
 
-@media (max-width: 56rem) {
-  .share {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .card {
-    order: -1;
-    padding: var(--space-lg);
-  }
-
+@media (max-width: 40rem) {
   .actions {
     display: grid;
+  }
+
+  .card .joke,
+  .card .score {
+    padding: var(--space-md);
   }
 }

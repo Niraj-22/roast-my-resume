@@ -5,6 +5,7 @@ import App from './App'
 import demo from './demo.json'
 
 vi.mock('./figures/Mic', () => ({ Mic: () => null }))
+vi.mock('./lib/resume', () => ({ drawResume: vi.fn(async () => Promise.reject(new Error('no PDF engine here'))) }))
 
 const REPORT = { ...demo, id: 'abc', total: 71, headline: 'My own headline.', truncated: true }
 const respond = (status: number, body: unknown) =>
@@ -39,8 +40,8 @@ test('upload, show, report', async () => {
   expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(demo.roast[1])
   await press('See fixes')
 
-  expect(screen.getAllByText('71')).toHaveLength(2) // the report and the card preview
-  expect(screen.getAllByText('My own headline.')).toHaveLength(2)
+  expect(screen.getByText('71')).toBeTruthy()
+  expect(screen.getByText('My own headline.')).toBeTruthy()
   expect(screen.getByText(/only read the first 7,000/)).toBeTruthy()
   expect(document.activeElement?.tagName).toBe('H1')
 })
@@ -98,8 +99,8 @@ test('a refresh keeps the report, a new roast clears it', async () => {
   first.unmount()
 
   render(<App />)
-  expect(screen.getAllByText('My own headline.')).toHaveLength(2)
-  await press('Roast another resume')
+  expect(screen.getByText('My own headline.')).toBeTruthy()
+  await press('New roast')
   expect(sessionStorage.getItem('roast')).toBeNull()
 })
 
@@ -108,4 +109,28 @@ test('the Back button returns to the start', async () => {
   await press('Watch a sample roast')
   window.dispatchEvent(new PopStateEvent('popstate'))
   await waitFor(() => screen.getByRole('button', { name: 'Roast my resume' }))
+})
+
+test('a file that cannot be pictured still gets its roast and fixes', async () => {
+  respond(200, REPORT)
+  const { container } = render(<App />)
+  await submit(container)
+  await waitFor(() => screen.getByRole('button', { name: 'Start the show' }))
+  expect(screen.queryByRole('img', { name: /resume/i })).toBeNull()
+  await press('Play it without sound')
+  await press('See fixes')
+  expect(screen.getByText(demo.fixes[0].before)).toBeTruthy()
+})
+
+test('the report tabs switch between fixes, jokes and sharing', async () => {
+  respond(200, REPORT)
+  const { container } = render(<App />)
+  await submit(container)
+  await waitFor(() => screen.getByRole('button', { name: 'Start the show' }))
+  await press('Play it without sound')
+  await press('See fixes')
+  await userEvent.click(screen.getByRole('tab', { name: 'The jokes' }))
+  expect(screen.getByText(demo.roast[4])).toBeTruthy()
+  await userEvent.click(screen.getByRole('tab', { name: 'Share' }))
+  expect(screen.getByRole('button', { name: 'Make this card public' })).toBeTruthy()
 })

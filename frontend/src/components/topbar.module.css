@@ -1,0 +1,36 @@
+/* Hallmark · part of The Blue Pencil, stamped in src/index.css · theme: custom · genre: playful · job: try */
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  min-height: var(--bar);
+  padding-inline: var(--gutter);
+}
+
+.wordmark {
+  padding: var(--space-xs) 0;
+  border: 0;
+  color: var(--pencil);
+  background: none;
+  font: 750 1.3rem/1.2 var(--font-hand);
+  white-space: nowrap;
+}
+
+button.wordmark {
+  min-height: 44px;
+  cursor: pointer;
+}
+
+button.wordmark:active {
+  color: var(--pencil-deep);
+}
+
+button.wordmark:disabled {
+  cursor: default;
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-sm);
+}

@@ -1,15 +1,13 @@
-/* Hallmark · shape: The Stage · genre: playful · theme: custom · job: try · idea: "The room just before a set: the light is already on the mic, and the next name up is your resume" · vibe: "warm, close, a little dangerous"
- * paper: oklch(22% 0.068 15) · accent: oklch(84% 0.145 80) · display: Dela Gothic One · body: Onest · hero: an empty stage, the mic in the light, the form as its front edge · nav: wordmark only · footer: one line of small print · imagery: the mic figure · signature: the mic that leans toward the pointer
- * axes: dark/display-heavy/warm · posture: committed, velvet is the ground and tungsten the only light · contrast: pass · fold: pass · v2.0.0 */
-/* Hallmark · pre-emit critique: P5 H4 E4 S5 R4 V5 · weakest: R, dropped a brick wall and bulb string so the mic is the only object in the room */
-/* Hallmark · waive 80 · the mic svg is a drawn figure, aria-hidden · the owner asked for a drawn microphone by name, and it answers the pointer and the jokes */
-/* Hallmark · waive 29 · one still beam in one warm hue · the owner chose a spotlight on the mic, and it is the only light source on the stage */
-/* Hallmark · waive 81 · the beam div is the stage light falling on the mic beside it · it is light on the figure, not a missing picture */
+/* Hallmark · shape: The Blue Pencil · genre: playful · theme: custom · job: try · idea: "Your resume is a white sheet on an editor's desk, and the comedian marks it up in blue pencil" · vibe: "clean desk, sharp pencil, quick wit"
+ * paper: oklch(98.2% 0.005 255) · accent: oklch(47% 0.21 262) · display: Albert Sans · body: Albert Sans, with Shantell Sans as the comedian's handwriting · hero: the form beside a marked-up resume on a full blue desk · nav: wordmark and one action · footer: blue, one action and one line · imagery: the resume itself, real and marked · signature: pencil strokes that land on the line being mocked
+ * axes: light/grotesk-sans/cool · posture: committed, blue fills half the first screen, the score and the player · contrast: pass · fold: pass · redesign: full · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H4 E4 S5 R4 V5 · weakest: R, dropped sticky notes and tape so the pencil is the only thing on the sheet */
+/* Hallmark · waive 80 · the mic svg is a drawn figure, aria-hidden · the owner chose a microphone, and it stands on the player and jolts as each joke lands */
 @import '@astryxdesign/core/reset.css';
 @import '@astryxdesign/core/astryx.css';
-@import './theme/club.css';
-@import '@fontsource/dela-gothic-one/latin-400.css';
-@import '@fontsource-variable/onest';
+@import './theme/pencil.css';
+@import '@fontsource-variable/albert-sans';
+@import '@fontsource-variable/shantell-sans';
 @import './theme/tokens.css';
 
 html,
@@ -19,13 +17,40 @@ body {
 
 body {
   margin: 0;
-  background: var(--stage-floor);
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1rem/1.6 var(--font-body);
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
 }
 
+/* Astryx styles bare headings and paragraphs. Ours take their type from where they sit.
+   :where() keeps these weak, so any class can override them. */
+:where(h1, h2, h3):where(:not([class*='astryx'])) {
+  margin: 0;
+  min-width: 0;
+  color: inherit;
+  font-family: var(--font-body);
+  font-weight: 750;
+  line-height: 1.06;
+  letter-spacing: -0.022em;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+:where(p:not([class*='astryx'])) {
+  margin: 0;
+  color: inherit;
+  font: inherit;
+}
+
+/* Headings take focus to announce a new screen, not because they can be pressed. */
+h1:focus {
+  outline: none;
+}
+
 :focus-visible {
-  outline: 2px solid var(--bulb);
+  outline: 2px solid var(--pencil);
   outline-offset: 2px;
 }
 
@@ -37,4 +62,22 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Astryx controls that sit on solid blue. */
+.on-blue {
+  --color-accent: var(--on-pencil);
+  --color-on-accent: var(--pencil-deep);
+  --color-neutral: var(--pencil-deep);
+  --color-track: var(--pencil-deep);
+  --color-text-primary: var(--on-pencil);
+  --color-text-secondary: var(--on-pencil-dim);
+  --focus-outline-color: var(--on-pencil);
+
+  color: var(--on-pencil);
+  background: var(--pencil);
+}
+
+.on-blue .astryx-progress-bar-track {
+  background: var(--pencil-deep);
 }

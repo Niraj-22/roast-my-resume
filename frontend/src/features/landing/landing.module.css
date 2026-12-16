@@ -1,104 +1,43 @@
-/* Hallmark · part of The Stage, stamped in src/index.css · theme: custom · genre: playful · job: try */
-.page {
-  color: var(--color-text-primary);
-  background: var(--color-background-body);
-  font: 400 1rem/1.6 var(--font-body);
-}
+/* Hallmark · part of The Blue Pencil, stamped in src/index.css · theme: custom · genre: playful · job: try */
 
-.page h1,
-.page h2 {
-  margin: 0;
-  min-width: 0;
-  font-family: var(--font-display);
-  font-weight: 400;
-  line-height: 1.08;
-  overflow-wrap: break-word;
-  text-wrap: balance;
-}
-
-/* Astryx styles bare paragraphs, so each block's type is handed down explicitly. */
-.page p {
-  margin: 0;
-  color: inherit;
-  font: inherit;
-}
-
-.page .wordmark {
-  font-family: var(--font-display);
-  font-size: 1.125rem;
-  line-height: 1.2;
-}
-
-/* The stage. One grid: pitch on the left, mic on the right, the form along the front. */
+/* The form on white, the marked-up resume on a blue desk that runs to the screen's edge. */
 .hero {
-  position: relative;
-  isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  grid-template-rows: auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
   min-height: 100svh;
-  max-width: var(--container);
-  margin-inline: auto;
-  padding: var(--space-lg) var(--gutter) var(--space-xl);
-  box-sizing: border-box;
 }
 
-.hero > .wordmark {
-  grid-column: 1 / -1;
+.side {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  width: 100%;
+  max-width: calc(var(--container) / 2);
+  margin-left: auto;
 }
 
 .pitch {
-  align-self: center;
+  align-self: end;
   display: grid;
-  gap: var(--space-xl);
-  padding-block: var(--space-lg);
+  gap: var(--space-md);
+  padding: var(--space-md) var(--gutter) var(--space-lg);
 }
 
 .pitch h1 {
+  max-width: 11ch;
   font-size: var(--text-hero);
 }
 
-.page .pitch p {
+.pitch p {
   max-width: 46ch;
-  color: var(--color-text-secondary);
+  color: var(--dim);
   font-size: var(--text-lead);
   line-height: 1.45;
 }
 
-.beam {
-  position: absolute;
-  z-index: -1;
-  inset: 0 0 9.5rem auto;
-  width: 52%;
-  background: linear-gradient(to bottom, var(--beam-strong), var(--beam-soft) 96%);
-  clip-path: polygon(46% 0, 58% 0, 96% 100%, 8% 100%);
-  pointer-events: none;
-}
-
-.mic {
-  align-self: end;
-  justify-self: center;
-  width: min(118%, 68svh);
-  margin: 0 -9% -2.5rem;
-  --hairline-stroke: 1.5;
-  --hl-plate: var(--stage-floor);
-  --hl-edge: var(--mic-line);
-  --hl-mid: var(--mic-line-mid);
-  --hl-lo: var(--mic-line-dim);
-  --hl-hi: var(--mic-line-bright);
-}
-
-.edge {
-  position: relative;
-  grid-column: 1 / -1;
+.form {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3fr);
-  gap: var(--space-lg) var(--space-xl);
-  align-items: end;
-  padding: var(--space-lg) var(--space-xl);
-  background: var(--color-background-surface);
-  border-top: 3px solid var(--color-accent);
-  border-radius: var(--radius-container);
+  gap: var(--space-lg);
+  padding: 0 var(--gutter) var(--space-xl);
 }
 
 .heat {
@@ -106,119 +45,140 @@
   gap: var(--space-xs);
 }
 
-.label,
-.edge label {
-  color: var(--color-text-primary);
+.heat > span,
+.form label {
+  color: var(--ink);
   font-size: 1rem;
-  font-weight: 600;
+  font-weight: 650;
   line-height: 1.3;
 }
 
 .actions {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--space-xs);
 }
 
-.page .privacy {
-  grid-column: 1 / -1;
-  color: var(--color-text-secondary);
+.page .small {
+  color: var(--dim);
   font-size: var(--text-small);
+  line-height: 1.45;
 }
 
 .page .problem {
-  grid-column: 1 / -1;
-  color: var(--color-text-error);
+  color: var(--wrong);
   font-weight: 600;
 }
 
-.pitch h1:focus {
-  outline: none;
+.desk {
+  position: relative;
+  overflow: hidden;
+  background: var(--pencil);
 }
 
-/* The joke, as big as it would sound. */
-.sample {
+.example {
+  position: absolute;
+  top: clamp(2rem, 7svh, 4.5rem);
+  left: clamp(2rem, 5vw, 5rem);
+  width: calc(100% - clamp(2rem, 5vw, 5rem));
+  min-width: 34rem;
+  max-width: 60rem;
+}
+
+/* Handwriting sits in the white space beside the line it mocks. */
+.note {
+  position: absolute;
+  left: 63%;
+  width: 33%;
+  color: var(--pencil);
+  font: 500 clamp(0.95rem, 1.3vw, 1.4rem) / 1.3 var(--font-hand);
+  rotate: -1.5deg;
+}
+
+.fixes {
   display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  gap: var(--space-2xl);
-  align-items: end;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: var(--space-xl) var(--space-2xl);
+  align-items: start;
   max-width: var(--container);
   margin-inline: auto;
   padding: var(--section-gap) var(--gutter);
   box-sizing: border-box;
 }
 
-.sample blockquote {
-  margin: 0;
-  min-width: 0;
-  color: var(--color-accent);
-  font-family: var(--font-display);
-  font-size: clamp(2.2rem, 5.4vw, 5rem);
-  line-height: 1.1;
-  overflow-wrap: break-word;
-}
-
-.rewrite h2 {
-  font-size: clamp(1.4rem, 2.2vw, 1.9rem);
-}
-
-.rewrite dl {
-  display: grid;
-  gap: var(--space-xs);
-  margin: var(--space-lg) 0 0;
-}
-
-.rewrite dt {
-  color: var(--color-text-secondary);
-  font-size: var(--text-small);
-}
-
-.rewrite dd {
-  margin: 0 0 var(--space-md);
-  font-size: var(--text-lead);
-  line-height: 1.45;
-}
-
-.before {
-  color: var(--color-text-secondary);
-}
-
-/* The rule that matters, on the darkest floor in the house. */
-.honest {
-  padding: var(--section-gap) max(var(--gutter), calc((100% - var(--container)) / 2 + var(--gutter)));
-  background: var(--stage-floor);
-}
-
+.fixes h2,
 .honest h2,
-.privacyTable h2 {
+.route h2 {
   font-size: var(--text-section);
 }
 
-.rejected {
+.intro {
   display: grid;
-  gap: var(--space-lg);
-  margin-top: var(--space-xl);
+  gap: var(--space-md);
+}
+
+.intro p {
+  max-width: 45ch;
+  color: var(--dim);
   font-size: var(--text-lead);
   line-height: 1.5;
 }
 
-.rejected > p {
-  max-width: 52ch;
+.fixes table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-lead);
+  line-height: 1.45;
 }
 
-.page .rejected .struck {
-  max-width: none;
-  color: var(--color-text-secondary);
-  font-family: var(--font-display);
-  font-size: clamp(1.5rem, 3.6vw, 3.2rem);
-  line-height: 1.2;
+.fixes th {
+  padding: 0 var(--space-lg) var(--space-sm) 0;
+  color: var(--dim);
+  font-size: var(--text-small);
+  font-weight: 500;
+  text-align: left;
+}
+
+.fixes td {
+  width: 60%;
+  padding: var(--space-lg) var(--space-lg) var(--space-lg) 0;
+  border-top: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.fixes td:first-child {
+  width: 40%;
+  color: var(--dim);
+}
+
+.honest {
+  display: grid;
+  gap: var(--space-xl);
+  padding: var(--section-gap) max(var(--gutter), calc((100% - var(--container)) / 2 + var(--gutter)));
+  background: var(--wash);
+}
+
+.rejected {
+  display: grid;
+  gap: var(--space-md);
+  font-size: var(--text-lead);
+}
+
+.rejected > p:not(.struck) {
+  max-width: 60ch;
+}
+
+p.struck {
+  color: var(--dim);
+  font: 500 clamp(1.5rem, 3.5vw, 3rem) / 1.25 var(--font-hand);
 }
 
 .struck s {
-  text-decoration-color: var(--color-accent);
-  text-decoration-thickness: 0.12em;
+  text-decoration-color: var(--pencil);
+  text-decoration-thickness: 0.09em;
 }
 
-.privacyTable {
+.route {
   display: grid;
   gap: var(--space-xl);
   max-width: var(--container);
@@ -227,71 +187,173 @@
   box-sizing: border-box;
 }
 
-.privacyTable table {
-  width: 100%;
-  border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
-  font-size: clamp(1.15rem, 2vw, 1.75rem);
-  line-height: 1.35;
+.route ol {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: stop;
 }
 
-.privacyTable th,
-.privacyTable td {
-  padding: var(--space-lg) 0;
-  border-top: 1px solid var(--color-border);
-  text-align: left;
-  vertical-align: baseline;
+/* A route with stops, because that is what this is. */
+.route li {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--space-xs);
+  padding: 3.5rem var(--space-lg) 0 0;
+  counter-increment: stop;
 }
 
-.privacyTable th {
-  width: 36%;
-  padding-right: var(--space-md);
-  color: var(--color-text-secondary);
-  font-weight: 400;
+.route li::before {
+  content: counter(stop);
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  color: var(--on-pencil);
+  background: var(--pencil);
+  border-radius: 50%;
+  font-weight: 700;
+}
+
+.route li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 1.125rem;
+  right: 0;
+  left: 0;
+  height: 2px;
+  background: var(--wash-deep);
+}
+
+.route h3 {
+  font-size: var(--text-title);
+}
+
+.route p {
+  color: var(--dim);
+  line-height: 1.5;
 }
 
 .footer {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-sm) var(--space-xl);
-  align-items: baseline;
-  justify-content: space-between;
-  padding: var(--space-xl) max(var(--gutter), calc((100% - var(--container)) / 2 + var(--gutter)));
-  color: var(--color-text-secondary);
-  background: var(--stage-floor);
-  font-size: var(--text-small);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-lg) var(--space-xl);
+  align-items: center;
+  padding: var(--space-2xl) max(var(--gutter), calc((100% - var(--container)) / 2 + var(--gutter)));
+  color: var(--on-pencil);
+  background: var(--pencil);
 }
 
-@media (max-width: 56rem) {
+p.last {
+  font: 600 clamp(1.6rem, 3.4vw, 2.9rem) / 1.15 var(--font-hand);
+}
+
+.footer .small {
+  grid-column: 1 / -1;
+  color: var(--on-pencil-dim);
+}
+
+@media (max-width: 60rem) {
+  .hero,
+  .fixes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .hero {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto;
     min-height: 0;
-    padding-bottom: var(--space-lg);
   }
 
-  .pitch {
-    padding-block: var(--space-xl) 0;
+  .side {
+    max-width: none;
   }
 
-  .beam {
-    inset: 0 0 auto auto;
-    width: 100%;
-    height: 34rem;
+  .desk {
+    padding: var(--space-xl) var(--gutter);
   }
 
-  .mic {
-    justify-self: center;
-    width: min(21rem, 100%);
-    margin: -1rem 0 -1.75rem;
+  .example {
+    position: static;
+    width: auto;
+    min-width: 0;
+    max-width: 40rem;
+    margin-inline: auto;
   }
 
-  .edge {
+  /* No margin to write in here, so one note goes under the sheet, in white on the desk. */
+  .example > :first-child {
+    max-height: 21rem;
+    overflow: hidden;
+  }
+
+  .note {
+    display: none;
+  }
+
+  .note:nth-of-type(2) {
+    display: block;
+    position: static;
+    width: auto;
+    margin-top: var(--space-lg);
+    color: var(--on-pencil);
+    font-size: 1.5rem;
+  }
+
+  .route ol {
     grid-template-columns: minmax(0, 1fr);
-    padding: var(--space-lg);
+    gap: var(--space-xl);
   }
 
-  .sample {
+  .route li {
+    padding: 0.35rem 0 0 3.5rem;
+  }
+
+  .route li:not(:last-child)::after {
+    top: 0;
+    right: auto;
+    bottom: calc(var(--space-xl) * -1);
+    left: 1.0625rem;
+    width: 2px;
+    height: auto;
+  }
+
+  .footer {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 40rem) {
+  .actions {
+    display: grid;
+  }
+
+  .fixes thead {
+    display: none;
+  }
+
+  .fixes tr,
+  .fixes td,
+  .fixes td:first-child {
+    display: block;
+    width: auto;
+    padding: 0;
+    border: 0;
+  }
+
+  .fixes tr {
+    padding-block: var(--space-md);
+    border-top: 1px solid var(--line);
+  }
+
+  .fixes td:first-child {
+    padding-bottom: var(--space-xs);
+    text-decoration: line-through;
+    text-decoration-color: var(--pencil);
   }
 }

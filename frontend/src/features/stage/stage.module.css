@@ -1,185 +1,100 @@
-/* Hallmark · part of The Stage, stamped in src/index.css · theme: custom · genre: playful · job: try */
-.stage {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
-  grid-template-rows: minmax(0, 1fr) auto;
-  gap: var(--space-lg) var(--space-xl);
-  min-height: 100svh;
-  max-width: var(--container);
-  margin-inline: auto;
-  padding: var(--space-xl) var(--gutter);
-  box-sizing: border-box;
-  color: var(--color-text-primary);
-  font: 400 1rem/1.6 var(--font-body);
-}
-
-.stage h1 {
-  margin: 0;
-  min-width: 0;
-  color: inherit;
-  font-family: var(--font-display);
-  font-weight: 400;
-  line-height: 1.12;
+/* Hallmark · part of The Blue Pencil, stamped in src/index.css · theme: custom · genre: playful · job: try */
+.status {
+  color: var(--pencil);
+  font-family: var(--font-hand);
+  font-size: clamp(1.6rem, 3.2vw, 2.9rem);
+  font-weight: 600;
   letter-spacing: 0;
-  overflow-wrap: break-word;
-  text-wrap: balance;
+  line-height: 1.2;
 }
 
-/* Focus lands here to announce the screen, not because it can be pressed. */
-.stage h1:focus {
-  outline: none;
-}
-
-.stage p {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font: inherit;
-}
-
-.beam {
-  position: absolute;
-  z-index: -1;
-  inset: 0 0 5rem auto;
-  width: 46%;
-  background: linear-gradient(to bottom, var(--beam-strong), var(--beam-soft) 96%);
-  clip-path: polygon(46% 0, 58% 0, 98% 100%, 6% 100%);
-  transition: opacity 900ms var(--ease-stage);
-  pointer-events: none;
-}
-
-.stage[data-lights='low'] .beam {
-  opacity: 0.3;
-}
-
-.words {
-  align-self: center;
-  display: grid;
-  gap: var(--space-xl);
-}
-
-.stage .status {
-  color: var(--color-text-secondary);
-  font-size: clamp(1.75rem, 4vw, 3.4rem);
-}
-
-.stage .ready {
+.ready {
   font-size: var(--text-hero);
 }
 
-.stage .aside {
+.aside {
+  max-width: 45ch;
+  color: var(--dim);
   font-size: var(--text-lead);
 }
 
-.stage .joke {
-  min-height: 3.4em;
-  align-content: center;
-  color: var(--color-accent);
-  font-size: clamp(1.5rem, 1rem + 4vw, 4.4rem);
-  animation: deliver 360ms var(--ease-stage) both;
+.told {
+  max-width: 46ch;
+  color: var(--dim);
+  font: 450 clamp(1rem, 1.3vw, 1.2rem) / 1.35 var(--font-hand);
 }
 
-.stage .joke[data-length='long'] {
-  font-size: clamp(1.35rem, 0.95rem + 3vw, 3.5rem);
+.joke {
+  color: var(--pencil);
+  font-family: var(--font-hand);
+  font-size: clamp(1.45rem, 0.9rem + 2.5vw, 3.2rem);
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.2;
+  animation: write 420ms var(--ease-out) both;
 }
 
-@keyframes deliver {
+@keyframes write {
   from {
     opacity: 0;
-    transform: translateY(0.35em) scale(0.985);
+    transform: translateY(0.3em) rotate(-0.6deg);
   }
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
 }
 
 .progress {
   display: flex;
-  gap: var(--space-xs);
-  margin: 0;
+  flex: 1 1 8rem;
+  gap: 4px;
+  max-width: 22rem;
+  margin: 0 0 0 auto;
   padding: 0;
   list-style: none;
 }
 
 .progress li {
-  width: 2.75rem;
-  height: 5px;
-  background: var(--color-border);
-  border-radius: var(--radius-full);
+  flex: 1;
+  height: 6px;
+  background: var(--pencil-deep);
+  border-radius: 3px;
 }
 
 .progress li[data-state='told'] {
-  background: var(--color-border-emphasized);
+  background: var(--on-pencil-dim);
+  opacity: 0.6;
 }
 
 .progress li[data-state='now'] {
-  background: var(--color-accent);
+  background: var(--on-pencil);
 }
 
-.mic {
-  align-self: end;
-  justify-self: center;
-  width: min(165%, 66svh);
-  margin: 0 -40%;
-  --hairline-stroke: 1.5;
-  --hl-plate: var(--stage-floor);
-  --hl-edge: var(--mic-line);
-  --hl-mid: var(--mic-line-mid);
-  --hl-lo: var(--mic-line-dim);
-  --hl-hi: var(--mic-line-bright);
-}
-
-.controls {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-sm);
-}
-
-.stage .notice {
-  grid-column: 1 / -1;
+.notice {
+  flex-basis: 100%;
+  color: var(--on-pencil-dim);
   font-size: var(--text-small);
 }
 
-@media (max-width: 56rem) {
-  .stage {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) auto auto;
-    padding-block: var(--space-lg);
-  }
-
-  .beam {
-    inset: 0;
-    width: 100%;
-  }
-
-  .mic {
-    width: min(17rem, 34svh);
-    margin: 0;
-  }
-
-  .controls {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-
-  .controls > :first-child:nth-last-child(odd) {
-    grid-column: 1 / -1;
-  }
-}
-
-/* Short screens: the joke and the buttons matter more than the mic. */
-@media (max-width: 56rem) and (max-height: 40rem) {
-  .stage {
-    gap: var(--space-md);
-    padding-block: var(--space-md);
-  }
-
-  .mic {
+@media (max-width: 60rem) {
+  .told {
     display: none;
   }
 }
 
-@media (max-width: 56rem) and (orientation: landscape) {
+@media (max-width: 40rem) {
   .controls {
-    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    display: grid;
+    flex: 1 1 100%;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .progress {
+    order: -1;
+    flex-basis: 100%;
+    max-width: none;
   }
 }

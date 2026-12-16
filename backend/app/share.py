@@ -18,9 +18,9 @@ HERE = Path(__file__).parent
 ASSETS = HERE / "assets"
 templates = Environment(loader=FileSystemLoader(HERE / "templates"), autoescape=True)
 
-INK, DIM, BULB = "#f8eadb", "#d6bcab", "#ffc04d"
-LEFT, TEXT_WIDTH = 64, 690
-HEADLINE_TOP, HEADLINE_HEIGHT = 132, 290
+PAPER, BLUE, DEEP, WHITE, PALE = "#f9fafd", "#044bd0", "#0a2f9c", "#f9fafd", "#cfdcf8"
+WIDTH, HEIGHT, SPLIT = 1200, 630, 430
+LEFT, TEXT_WIDTH, TEXT_HEIGHT = SPLIT + 64, 640, 390
 
 
 def share_page(card: Card | None, base_url: str) -> str:
@@ -61,27 +61,32 @@ def _wrap(text: str, font: ImageFont.FreeTypeFont) -> list[str]:
 
 def _fit(text: str) -> tuple[str, ImageFont.FreeTypeFont]:
     """The largest size at which the joke fits its space."""
-    for size in range(66, 21, -4):
-        font = _font("dela-gothic-one", size)
+    for size in range(72, 21, -4):
+        font = _font("shantell-600", size)
         lines = _wrap(text, font)
-        if len(lines) * size * 1.2 <= HEADLINE_HEIGHT:
+        if len(lines) * size * 1.24 <= TEXT_HEIGHT:
             break
     return "\n".join(lines), font
 
 
 def preview_image(card: Card) -> bytes:
-    image = Image.open(ASSETS / "card.png").convert("RGB")
+    """The score on blue, the joke handwritten on white."""
+    image = Image.new("RGB", (WIDTH, HEIGHT), PAPER)
     draw = ImageDraw.Draw(image)
-    draw.text((LEFT, 48), "Roast My Resume", INK, _font("dela-gothic-one", 30))
+    draw.rectangle((0, 0, SPLIT, HEIGHT), BLUE)
+
+    number = _font("albert-800", 190 if card.score == 100 else 250)
+    draw.text((SPLIT / 2, HEIGHT / 2 + 40), str(card.score), WHITE, number, anchor="ms")
+    draw.text(
+        (SPLIT / 2, HEIGHT / 2 + 108), "out of 100", PALE, _font("albert-500", 38), anchor="ms"
+    )
 
     text, font = _fit(drawable(card.headline))
-    draw.multiline_text((LEFT, HEADLINE_TOP), text, BULB, font, spacing=font.size * 0.12)
-
-    number = _font("dela-gothic-one", 108)
-    draw.text((LEFT, 566), str(card.score), INK, number, anchor="ls")
-    after = LEFT + number.getlength(str(card.score)) + 22
-    draw.text((after, 566), "out of 100", DIM, _font("onest-500", 36), anchor="ls")
+    draw.multiline_text(
+        (LEFT, HEIGHT / 2 - 24), text, BLUE, font, anchor="lm", spacing=font.size * 0.14
+    )
+    draw.text((LEFT, HEIGHT - 48), "Roast My Resume", DEEP, _font("shantell-600", 32), anchor="ls")
 
     out = io.BytesIO()
-    image.quantize(128, dither=Image.Dither.NONE).save(out, "PNG", optimize=True)
+    image.quantize(64, dither=Image.Dither.NONE).save(out, "PNG", optimize=True)
     return out.getvalue()

@@ -1,0 +1,135 @@
+[
+ {
+  "url": "/sample/resume.webp",
+  "width": 595,
+  "height": 841.9,
+  "items": [
+   {
+    "str": "Dana Whitfield",
+    "x": 51,
+    "y": 53,
+    "width": 195.1,
+    "height": 30
+   },
+   {
+    "str": "dana.whitfield@example.com",
+    "x": 51,
+    "y": 89.5,
+    "width": 170.8,
+    "height": 15
+   },
+   {
+    "str": "Objective",
+    "x": 51,
+    "y": 134.5,
+    "width": 69.5,
+    "height": 16.8
+   },
+   {
+    "str": "Hardworking and passionate team player seeking a",
+    "x": 51,
+    "y": 160.8,
+    "width": 288.3,
+    "height": 15
+   },
+   {
+    "str": "challenging role in a dynamic company where I can",
+    "x": 51,
+    "y": 179.5,
+    "width": 290.1,
+    "height": 15
+   },
+   {
+    "str": "grow.",
+    "x": 51,
+    "y": 198.3,
+    "width": 31.9,
+    "height": 15
+   },
+   {
+    "str": "Experience",
+    "x": 51,
+    "y": 243.3,
+    "width": 83,
+    "height": 16.8
+   },
+   {
+    "str": "Office Assistant, Brightside Su pplies",
+    "x": 51,
+    "y": 268.8,
+    "width": 246.4,
+    "height": 15
+   },
+   {
+    "str": "2019 - 2023",
+    "x": 51,
+    "y": 287.5,
+    "width": 75.3,
+    "height": 15
+   },
+   {
+    "str": "Responsible for various office tasks",
+    "x": 66.6,
+    "y": 312.3,
+    "width": 198.1,
+    "height": 15
+   },
+   {
+    "str": "Helped with emails and phones",
+    "x": 66.6,
+    "y": 335.5,
+    "width": 177.9,
+    "height": 15
+   },
+   {
+    "str": "Worked on spreadsheets when needed",
+    "x": 66.6,
+    "y": 358.8,
+    "width": 214.9,
+    "height": 15
+   },
+   {
+    "str": "Assisted the manager with different things",
+    "x": 66.6,
+    "y": 382,
+    "width": 239.4,
+    "height": 15
+   },
+   {
+    "str": "Skills",
+    "x": 51,
+    "y": 427,
+    "width": 40.9,
+    "height": 16.8
+   },
+   {
+    "str": "Microsoft Word, Microsoft Excel, internet, email,",
+    "x": 51,
+    "y": 452.5,
+    "width": 278.6,
+    "height": 15
+   },
+   {
+    "str": "communication, fast learner",
+    "x": 51,
+    "y": 471.3,
+    "width": 160.4,
+    "height": 15
+   },
+   {
+    "str": "Education",
+    "x": 51,
+    "y": 516.3,
+    "width": 75.7,
+    "height": 16.8
+   },
+   {
+    "str": "Diploma in Business, Harlow College, 2018",
+    "x": 51,
+    "y": 542.5,
+    "width": 243.7,
+    "height": 15
+   }
+  ]
+ }
+]

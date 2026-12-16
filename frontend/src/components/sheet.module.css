@@ -1,0 +1,97 @@
+/* Hallmark · part of The Blue Pencil, stamped in src/index.css · theme: custom · genre: playful · job: try */
+.stack {
+  display: grid;
+  gap: var(--space-lg);
+}
+
+.sheet {
+  position: relative;
+  overflow: hidden;
+  background: var(--sheet);
+  border-radius: 3px;
+  box-shadow: var(--shadow-sheet);
+}
+
+.sheet img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.sheet svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.wash {
+  fill: var(--pencil);
+  opacity: 0;
+  transition: opacity 260ms var(--ease-out);
+}
+
+[data-active] > .wash {
+  opacity: 0.13;
+}
+
+.stroke {
+  fill: none;
+  stroke: var(--pencil);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  animation: draw 620ms var(--ease-out) both;
+}
+
+[data-active] > .stroke {
+  stroke-width: 2.6;
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+.badge {
+  fill: var(--sheet);
+  stroke: var(--pencil);
+  stroke-width: 1.2;
+}
+
+[data-active] .badge {
+  fill: var(--pencil);
+}
+
+.number {
+  fill: var(--pencil);
+  font: 700 10px/1 var(--font-body);
+}
+
+[data-active] .number {
+  fill: var(--on-pencil);
+}
+
+.reader {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, var(--pencil) 3px, var(--reader-glow) 3px, transparent 5.5rem);
+  transform: translateY(-100%);
+  animation: read 2.6s var(--ease-in-out) infinite alternate;
+}
+
+@keyframes read {
+  from {
+    transform: translateY(-96%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reader {
+    display: none;
+  }
+}

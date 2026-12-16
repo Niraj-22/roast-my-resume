@@ -103,29 +103,21 @@ If the quota runs out, show "busy, try again shortly" and offer the sample roast
 
 When they disagree: your comedy club choice wins, then Hallmark's Floor rules, then Astryx for how components are built. Only the roast stage is custom layout.
 
-### Look
-A small club just before the set: dark velvet oxblood instead of plain black, one warm spotlight, and a chunky poster typeface for punchlines. No neon accent, purple gradient or cream-and-serif page, since those read as AI-generated.
+### Look: the blue pencil
+Redesigned on 16 December 2026. The first version was a dark comedy club. The owner asked for a soft white background, a blue theme and new layouts throughout.
+
+The idea: a resume is a white sheet on an editor's desk, and the comedian marks it up in blue pencil. Typed text is Albert Sans. Anything the comedian says is handwritten, in Shantell Sans. Colours live in `frontend/src/theme/tokens.css`.
 
 ### Screens
-1. **Landing:** headline, upload, heat level (mild, spicy, brutal), and **"Watch a sample roast"**, so a recruiter needs no resume and uses no quota.
-2. **Loading:** house lights dim, with funny status lines.
-3. **Roast stage:**
-```
-+------------------------------------+
-|            \    |    /             |
-|             \   |   /   spotlight  |
-|               (mic)                |
-|                                    |
-|  "You 'spearheaded' a spreadsheet. |
-|   Columbus did less."              |
-|                                    |
-|  2 of 5     Pause   Mute   Skip    |
-+------------------------------------+
-```
-4. **Report:** total, four part scores, before/after rewrites with copy buttons.
-5. **Share:** preview the card, then confirm before it goes public.
+1. **Landing:** the form on white, beside a marked-up sample resume on blue.
+2. **Reading:** the visitor's own page, with a blue line moving down it.
+3. **Show:** the resume on one side, the joke on the other, and a blue player below. Each joke underlines the words it is about.
+4. **Report:** the score on a blue band, then the numbered resume beside tabs for fixes, jokes and sharing.
+5. **Public card:** the score on blue, the joke on white. The link-preview image matches.
 
-**Hairline mic:** leans toward the pointer and reacts as each line lands. I'll show you 2 or 3 concepts before drawing it, as that skill requires.
+The resume is drawn in the visitor's browser with pdf.js and never stored. After a refresh the file is gone, so the report shows without it. The sample is drawn ahead of time by `frontend/scripts/render-sample.mjs`.
+
+**Mic:** stands on the player and jolts as each joke lands.
 
 **Voice:** phones block audio until a tap, so a "Start the show" button begins it. Each line is spoken separately to keep the highlight in sync. Pause stops and later replays the current line, since real pausing is unreliable on Android. With no voice available, lines advance on a timer.
 

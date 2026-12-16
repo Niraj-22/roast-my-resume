@@ -1,8 +1,8 @@
-/* Hallmark · part of The Stage, stamped in src/index.css · theme: custom · genre: playful · job: try */
+/* Hallmark · part of The Blue Pencil, stamped in src/index.css · theme: custom · genre: playful · job: try */
 .blank {
-  padding: 0 0.2em;
+  padding: 0.05em 0.35em;
+  color: var(--pencil-deep);
+  background: var(--wash-deep);
+  border-radius: 4px;
   white-space: nowrap;
-  color: var(--color-on-accent);
-  background: var(--color-accent);
-  border-radius: var(--radius-inner);
 }

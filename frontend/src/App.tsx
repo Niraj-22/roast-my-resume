@@ -7,6 +7,7 @@ import { Stage } from './features/stage/Stage'
 import { ApiError, roastResume } from './lib/api'
 import { roastClips, sampleClips } from './lib/clips'
 import type { Level, Report as ReportData } from './lib/types'
+import { useResume } from './lib/useResume'
 
 type View = 'landing' | 'loading' | 'stage' | 'report'
 interface Saved {
@@ -101,12 +102,14 @@ export default function App() {
     () => (saved?.isSample ? sampleClips : saved ? roastClips(saved.report, saved.level) : undefined),
     [saved],
   )
+  // The file itself is never stored, so after a refresh the report simply has no picture beside it.
+  const pages = useResume(saved?.isSample ? 'sample' : (draft?.file ?? null))
   const finish = useCallback(() => setView('report'), [])
 
-  if (view === 'loading') return <Loading onCancel={home} />
+  if (view === 'loading') return <Loading pages={pages} onCancel={home} />
   if (view === 'stage' && saved)
-    return <Stage lines={saved.report.roast} clips={clips} isSample={saved.isSample} onDone={finish} />
+    return <Stage lines={saved.report.roast} clips={clips} pages={pages} isSample={saved.isSample} onDone={finish} onHome={home} />
   if (view === 'report' && saved)
-    return <Report report={saved.report} isSample={saved.isSample} onReplay={() => setView('stage')} onRestart={home} />
+    return <Report report={saved.report} pages={pages} isSample={saved.isSample} onReplay={() => setView('stage')} onRestart={home} />
   return <Landing initial={draft} problem={problem} onRoast={roast} onSample={sample} />
 }
