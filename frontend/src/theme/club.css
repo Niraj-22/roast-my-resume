@@ -304,6 +304,14 @@
     line-height: var(--text-display-3-leading);
   }
 
+  .astryx-button[data-size="lg"] {
+    padding-inline: 24px;
+  }
+
+  .astryx-button[data-size="md"] {
+    padding-inline: 18px;
+  }
+
   .astryx-segmented-control-item[data-selected="selected"] {
     background-color: var(--bulb);
     color: var(--velvet);

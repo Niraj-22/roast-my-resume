@@ -112,3 +112,26 @@ def test_same_result_in_another_tense_is_not_invented():
     before = "Built a forecast in LightGBM for 24,000 products that cut food waste by 19%"
     after = "Forecast demand for 24,000 products in LightGBM, cutting food waste by 19% across [add number] stores"
     assert check(before, before, after) is None
+
+
+@pytest.mark.parametrize(
+    ("before", "after"),
+    [
+        (
+            "Tasked with making food",
+            "Prepared food orders, completing [add number] meals per shift",
+        ),
+        (
+            "Worked the till and did stock",
+            "Operated cash register for [add number] transactions and restocked [add number] items per shift",
+        ),
+    ],
+)
+def test_the_label_after_a_blank_is_not_a_new_claim(before, after):
+    assert check(before, before, after) is None
+
+
+def test_rejects_claims_of_standards_nobody_mentioned():
+    before = "Tasked with making food"
+    after = "Prepared [add number] meals per shift, maintaining food safety standards"
+    assert check(before, before, after) == "invented_result"

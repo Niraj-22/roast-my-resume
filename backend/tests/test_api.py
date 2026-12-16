@@ -35,14 +35,15 @@ def test_roast_returns_report(api, resume_pdf):
     assert response.status_code == 200
     body = response.json()
     assert uuid.UUID(body["id"])
-    assert body["total"] == 55
+    assert body["total"] == sum(body["scores"].values())
     assert len(body["roast"]) == 5
     assert body["truncated"] is False
 
 
 def test_card_is_private_until_shared(api, resume_pdf):
     use_llm(output())
-    roast_id = upload(api, resume_pdf).json()["id"]
+    body = upload(api, resume_pdf).json()
+    roast_id = body["id"]
     assert api.get(f"/api/roast/{roast_id}").status_code == 404
 
     assert api.post(f"/api/roast/{roast_id}/share").status_code == 200
@@ -50,7 +51,7 @@ def test_card_is_private_until_shared(api, resume_pdf):
     assert card.json() == {
         "id": roast_id,
         "level": "spicy",
-        "score": 55,
+        "score": body["total"],
         "headline": "Spearheaded a spreadsheet. Columbus did less.",
     }
 

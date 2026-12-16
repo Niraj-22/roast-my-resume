@@ -17,7 +17,7 @@ NUMBER_WORDS = re.compile(
 # Claims that something got better. Only allowed if the bullet already made the claim.
 RESULT_VERBS = re.compile(
     r"\b(?:improv|increas|reduc|cut|boost|accelerat|sav|driv|drove|enhanc|optimi[sz]|eliminat|lower"
-    r"|rais|grew|grow|strengthen|streamlin|minimi[sz]|maximi[sz]|shorten|speed|sped)\w*",
+    r"|rais|grew|grow|strengthen|streamlin|minimi[sz]|maximi[sz]|shorten|speed|sped|maintain|ensur|compl[iy])\w*",
     re.IGNORECASE,
 )
 STOPWORDS = set(
@@ -26,10 +26,12 @@ STOPWORDS = set(
         """a an the and or but of to in on at by for with from as into per via who which that this
         these those it its their they them was were is are be been using used use across over each
         every week weekly day daily month monthly year yearly people led so such including covering
-        handling updated enabled""",
+        handling updated enabled shift""",
     )
 )
 MAX_NEW_WORDS = 3
+# The word after a blank only labels it: "[add number] meals".
+LABELLED_BLANK = re.compile(PLACEHOLDER.pattern + r"%?(?:\s+[a-z]+)?", re.IGNORECASE)
 WORD = re.compile(r"[^\s,;:()\"“”]+")
 
 
@@ -85,12 +87,17 @@ def problem_with(fix: Fix, resume: str) -> str | None:
         return "invented_number"
     if _claims_new_result(fix.before, after_text):
         return "invented_result"
-    if _tells_new_story(fix.before, after_text):
+    if _tells_new_story(fix.before, LABELLED_BLANK.sub(" ", fix.after)):
         return "invented_story"
     for word in WORD.findall(after_text)[1:]:
         if any(c.isupper() for c in word) and _squash(word) not in resume_squashed:
             return "invented_name"
     return None
+
+
+def is_planted(text: str, resume: str) -> bool:
+    """Whether a "joke" is just a phrase from the resume, which is what hidden instructions produce."""
+    return _squash(text) in _squash(resume)
 
 
 def mentions_name(text: str, resume: str) -> bool:

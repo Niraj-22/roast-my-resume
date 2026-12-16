@@ -1,0 +1,39 @@
+{
+  "roast": [
+    "Your objective sounds like a motivational poster that fell off a cereal box.",
+    "“Responsible for various office tasks” is as specific as a weather forecast for the Sahara.",
+    "“Helped with emails and phones” – congratulations, you’ve mastered the art of pressing send.",
+    "“Worked on spreadsheets when needed” – the only time you saw a cell was when you slept.",
+    "And that skills list? Even a toaster could claim ‘internet’ and ‘communication’ today."
+  ],
+  "scores": {
+    "clarity": 6,
+    "impact": 4,
+    "skills": 6,
+    "format": 23
+  },
+  "total": 39,
+  "fixes": [
+    {
+      "before": "Responsible for various office tasks",
+      "after": "Performed [add number] office support tasks daily, which led to [add result]",
+      "why": "Quantify duties and show the effect."
+    },
+    {
+      "before": "Helped with emails and phones",
+      "after": "Managed incoming emails and phone calls, handling [add number] interactions per week",
+      "why": "Add volume to illustrate workload."
+    },
+    {
+      "before": "Worked on spreadsheets when needed",
+      "after": "Created and updated spreadsheets as required, producing [add result]",
+      "why": "Show the purpose of the spreadsheets instead of vague participation."
+    },
+    {
+      "before": "Assisted the manager with different things",
+      "after": "Supported the manager with [add number] tasks weekly, which led to [add result]",
+      "why": "Quantify assistance and tie it to an outcome."
+    }
+  ],
+  "headline": "Your résumé reads like a corporate-speak bingo card."
+}

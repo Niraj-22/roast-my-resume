@@ -60,6 +60,7 @@ export const clubTheme = defineTheme({
     '--size-element-lg': '54px',
   },
   components: {
+    button: { 'size:lg': { paddingInline: '24px' }, 'size:md': { paddingInline: '18px' } },
     'segmented-control-item': { selected: { backgroundColor: bulb, color: velvet } },
   },
 })

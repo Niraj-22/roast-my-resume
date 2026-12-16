@@ -1,0 +1,8 @@
+/* Hallmark · part of The Stage, stamped in src/index.css · theme: custom · genre: playful · job: try */
+.blank {
+  padding: 0 0.2em;
+  white-space: nowrap;
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  border-radius: var(--radius-inner);
+}

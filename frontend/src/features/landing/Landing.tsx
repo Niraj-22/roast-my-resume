@@ -2,24 +2,34 @@ import { useState, type FormEvent } from 'react'
 import { Button } from '@astryxdesign/core/Button'
 import { FileInput } from '@astryxdesign/core/FileInput'
 import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl'
+import { Blanks } from '../../components/Blanks'
+import demo from '../../demo.json'
 import { Mic } from '../../figures/Mic'
+import type { ApiError } from '../../lib/api'
+import type { Level } from '../../lib/types'
 import styles from './landing.module.css'
-
-export type Level = 'mild' | 'spicy' | 'brutal'
 
 const MAX_BYTES = 2 * 1024 * 1024
 const HEAT: Record<Level, string> = { mild: 'Mild', spicy: 'Spicy', brutal: 'Brutal' }
 
+// Problems with the PDF itself belong on the file field. The rest are ours to own.
+const FILE_PROBLEMS = new Set(['not_pdf', 'too_large', 'encrypted', 'broken', 'too_many_pages', 'no_text'])
+
+const [quote, fix] = [demo.roast[1], demo.fixes[0]]
+
 interface Props {
+  /** What was submitted last time, kept so a failed roast doesn't lose it. */
+  initial?: { file: File; level: Level } | null
+  problem?: ApiError | null
   onRoast: (file: File, level: Level) => void
   onSample: () => void
-  notice?: string
 }
 
-export function Landing({ onRoast, onSample, notice }: Props) {
-  const [file, setFile] = useState<File | null>(null)
-  const [level, setLevel] = useState<Level>('spicy')
-  const [error, setError] = useState('')
+export function Landing({ initial, problem, onRoast, onSample }: Props) {
+  const [file, setFile] = useState<File | null>(initial?.file ?? null)
+  const [level, setLevel] = useState<Level>(initial?.level ?? 'spicy')
+  const aboutFile = problem && FILE_PROBLEMS.has(problem.code)
+  const [error, setError] = useState(aboutFile ? problem.message : '')
 
   function choose(next: File | File[] | null) {
     const picked = Array.isArray(next) ? (next[0] ?? null) : next
@@ -30,7 +40,7 @@ export function Landing({ onRoast, onSample, notice }: Props) {
   function submit(event: FormEvent) {
     event.preventDefault()
     if (!file) return setError('Choose a PDF first.')
-    if (!error) onRoast(file, level)
+    if (file.size <= MAX_BYTES) onRoast(file, level)
   }
 
   return (
@@ -39,7 +49,7 @@ export function Landing({ onRoast, onSample, notice }: Props) {
         <span className={styles.wordmark}>Roast My Resume</span>
         <div className={styles.beam} aria-hidden="true" />
         <div className={styles.pitch}>
-          <h1>Your resume is up next.</h1>
+          <h1 tabIndex={-1}>Your resume is up next.</h1>
           <p>An AI comedian roasts it out loud, then shows you the fixes.</p>
         </div>
         <Mic className={styles.mic} />
@@ -74,9 +84,13 @@ export function Landing({ onRoast, onSample, notice }: Props) {
             <Button label="Roast my resume" variant="primary" size="lg" type="submit" width="100%" />
             <Button label="Watch a sample roast" variant="ghost" size="md" onClick={onSample} width="100%" />
           </div>
-          <p className={styles.privacy} role="status">
-            {notice ||
-              'Contact details come out first, then a third-party AI reads the rest. We never store your resume.'}
+          {problem && !aboutFile && (
+            <p className={styles.problem} role="alert">
+              {problem.message} The sample roast always works.
+            </p>
+          )}
+          <p className={styles.privacy}>
+            Contact details come out first, then a third-party AI reads the rest. We never store your resume.
           </p>
         </form>
       </header>
@@ -84,17 +98,16 @@ export function Landing({ onRoast, onSample, notice }: Props) {
       <main>
         <section className={styles.sample}>
           <blockquote>
-            <p>“Various backend tasks” reads like a vague horoscope for developers.</p>
+            <p>{quote}</p>
           </blockquote>
           <div className={styles.rewrite}>
             <h2>Then it fixes the line it just mocked.</h2>
             <dl>
               <dt>On the resume</dt>
-              <dd className={styles.before}>Responsible for various backend tasks in Python and Django</dd>
+              <dd className={styles.before}>{fix.before}</dd>
               <dt>The rewrite</dt>
-              <dd className={styles.after}>
-                Built <mark>[add number]</mark> backend features in Python and Django, which led to{' '}
-                <mark>[add result]</mark>
+              <dd>
+                <Blanks text={fix.after} />
               </dd>
             </dl>
           </div>

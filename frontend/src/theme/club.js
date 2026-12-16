@@ -209,6 +209,14 @@ export const clubTheme = {
         "lineHeight": "var(--text-display-3-leading)"
       }
     },
+    "button": {
+      "size:lg": {
+        "paddingInline": "24px"
+      },
+      "size:md": {
+        "paddingInline": "18px"
+      }
+    },
     "segmented-control-item": {
       "selected": {
         "backgroundColor": "var(--bulb)",

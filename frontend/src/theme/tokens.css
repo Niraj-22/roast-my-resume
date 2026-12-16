@@ -35,6 +35,9 @@
   --space-xl: 2.5rem;
   --space-2xl: 4rem;
   --section-gap: clamp(5rem, 11vw, 10rem);
+  --space-section: clamp(3.5rem, 8vw, 6.5rem);
   --gutter: clamp(1.25rem, 4vw, 4rem);
   --container: 84rem;
+
+  --ease-stage: cubic-bezier(0.22, 1, 0.36, 1);
 }

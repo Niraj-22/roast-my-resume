@@ -125,6 +125,16 @@
   font-size: var(--text-small);
 }
 
+.page .problem {
+  grid-column: 1 / -1;
+  color: var(--color-text-error);
+  font-weight: 600;
+}
+
+.pitch h1:focus {
+  outline: none;
+}
+
 /* The joke, as big as it would sound. */
 .sample {
   display: grid;
@@ -170,14 +180,6 @@
 
 .before {
   color: var(--color-text-secondary);
-}
-
-.after mark {
-  padding: 0 0.2em;
-  color: var(--color-on-accent);
-  white-space: nowrap;
-  background: var(--color-accent);
-  border-radius: var(--radius-inner);
 }
 
 /* The rule that matters, on the darkest floor in the house. */

@@ -3,13 +3,13 @@
 import re
 from dataclasses import dataclass
 
-BULLET = re.compile(r"^\s*[•▪●◦‣∙·*–-]\s+")
+BULLET = re.compile(r"^\s*[•▪●◦‣∙·*–\uf0b7\uf0a7-]\s+")
 SECTION = {
-    "experience": r"(?:work |professional )?(?:experience|employment)(?: history)?",
-    "education": r"education",
-    "skills": r"(?:technical |key |core )?skills",
-    "projects": r"(?:personal |key |selected )?projects",
-    "summary": r"(?:professional )?(?:summary|profile|objective)",
+    "experience": r"\b(?:experience|employment|work history)\b",
+    "education": r"\b(?:education|academic)\b",
+    "skills": r"\bskills\b",
+    "projects": r"\bprojects\b",
+    "summary": r"\b(?:summary|profile|objective)\b",
 }
 WEAK_OPENERS = (
     "responsible for",
@@ -20,6 +20,14 @@ WEAK_OPENERS = (
     "participated in",
     "duties included",
     "tasked with",
+)
+# Dates that mark a job title: a range, or a year at the end of the line.
+JOB_DATES = re.compile(r"\b(?:19|20)\d{2}\s*(?:[-–—]|to\b|$)")
+OPENING_VERB = re.compile(
+    r"\s*(?:[A-Z][a-z]+ed|Built|Led|Cut|Ran|Wrote|Won|Grew|Taught|Made|Drove|Set|Sold|Held|Kept|Oversaw"
+    r"|Beat|Hit|Met|Rebuilt|Rewrote|Brought|Took|Gave|Began|Spearheaded|Responsible|Duties|Various|Manage|Lead|Build|Develop|Design"
+    r"|Create|Maintain|Support|Work|Write|Run|Own|Drive|Coordinate|Analy[sz]e|Implement|Deliver|Train"
+    r"|Teach|Assist|Help|Handle|Prepare|Provide|Conduct|Monitor|Plan|Organi[sz]e|Test|Deploy)\b"
 )
 BUZZWORDS = (
     "synergy",
@@ -50,24 +58,55 @@ class Signals:
 
 
 def _sections(lines: list[str]) -> list[str]:
-    headings = [line.strip().rstrip(":").lower() for line in lines]
+    headings = [line.lower() for line in lines if len(line.split()) <= 5 and not BULLET.match(line)]
     return [
-        name for name, pattern in SECTION.items() if any(re.fullmatch(pattern, h) for h in headings)
+        name for name, pattern in SECTION.items() if any(re.search(pattern, h) for h in headings)
     ]
 
 
-def _bullets(lines: list[str]) -> list[str]:
+def _is_heading(line: str) -> bool:
+    return len(line.split()) <= 5 and any(re.search(p, line.lower()) for p in SECTION.values())
+
+
+def _join_wraps(lines: list[str], starts: list[bool]) -> list[str]:
+    """Bullets in full: a line that ran out of width carries on in the next one."""
+    full_width = max((len(line) for line in lines), default=0) * 0.8
     bullets: list[str] = []
-    in_bullet = False
-    for line in lines:
-        if BULLET.match(line):
+    previous = ""  # the last physical line, while we are inside a bullet
+    for line, is_start in zip(lines, starts, strict=True):
+        if is_start:
             bullets.append(BULLET.sub("", line).strip())
-            in_bullet = True
-        elif in_bullet and line[:1].islower():  # a wrapped line continues its bullet
-            bullets[-1] += " " + line.strip()
+            previous = line
+        elif previous and not _is_heading(line):
+            if line[:1].islower() or len(previous) >= full_width:
+                bullets[-1] += " " + line.strip()
+                previous = line
+            else:
+                previous = ""
         else:
-            in_bullet = False
+            previous = ""
     return bullets
+
+
+def _bullets(lines: list[str]) -> list[str]:
+    marked = [bool(BULLET.match(line)) for line in lines]
+    if any(marked):
+        return _join_wraps(lines, marked)
+
+    # Chrome and others draw bullets as shapes, so no symbol reaches the text. Under experience
+    # or projects, a line of three words or more that opens with a verb is one.
+    guessed, inside = [], False
+    for line in lines:
+        if _is_heading(line):
+            inside = bool(re.search(f"{SECTION['experience']}|{SECTION['projects']}", line.lower()))
+        guessed.append(
+            inside
+            and not _is_heading(line)
+            and len(line.split()) >= 3
+            and not JOB_DATES.search(line)
+            and bool(OPENING_VERB.match(line))
+        )
+    return _join_wraps(lines, guessed)
 
 
 def count_signals(text: str) -> Signals:

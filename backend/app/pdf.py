@@ -1,6 +1,7 @@
 """Turn an uploaded PDF into plain text, with a clear message for every way it can fail."""
 
 import io
+import re
 import unicodedata
 from dataclasses import dataclass
 
@@ -10,6 +11,12 @@ MAX_BYTES = 2 * 1024 * 1024
 MAX_PAGES = 2
 MAX_CHARS = 7000
 MIN_CHARS = 200
+
+# Every PDF maker stores bullets differently: control codes, private-use symbols, dingbats.
+# Any lone symbol that opens a line is treated as one, except those that can start real text.
+ODD_BULLET = re.compile(
+    r"^[ \t]*(?:[^\w\s(\[\"'“‘$€£₹#+@<•]|\(cid:\d+\)|[o§¢])[ \t]+(?=\S)", re.MULTILINE
+)
 
 MESSAGES = {
     "not_pdf": "That file isn't a PDF. Export your resume as a PDF and try again.",
@@ -57,6 +64,7 @@ def extract_text(data: bytes) -> ResumeText:
         raise ResumeError("broken") from error
 
     text = unicodedata.normalize("NFKC", raw).replace("\x00", "").strip()
+    text = ODD_BULLET.sub("• ", text)
     if len(text) < MIN_CHARS:
         raise ResumeError("no_text")
     if len(text) <= MAX_CHARS:

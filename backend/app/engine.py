@@ -7,11 +7,12 @@ from collections import Counter
 
 from pydantic import ValidationError
 
-from app.grounding import ADVICE, mentions_name, problem_with
+from app.grounding import ADVICE, is_planted, mentions_name, problem_with
 from app.llm import LLM, InvalidOutput, LLMBusy, LLMUnavailable
 from app.prompt import build_messages, retry_message
 from app.redact import redact
 from app.schemas import MODEL_SCHEMA, Fix, Level, ModelOutput, Report
+from app.scoring import final_scores
 from app.signals import count_signals
 
 log = logging.getLogger("roast")
@@ -32,7 +33,7 @@ def roast_resume(resume: str, level: Level, llm: LLM) -> Report:
     messages = build_messages(text, level, signals)
     # Don't spend a retry asking for more fixes than the resume has weak bullets.
     unmeasured = signals.bullets - signals.bullets_with_numbers
-    enough_fixes = min(MIN_FIXES, max(unmeasured, 1)) if signals.bullets else MIN_FIXES
+    enough_fixes = min(MIN_FIXES, unmeasured) if signals.bullets else MIN_FIXES
 
     answer: ModelOutput | None = None
     fixes: dict[str, Fix] = {}
@@ -72,10 +73,12 @@ def roast_resume(resume: str, level: Level, llm: LLM) -> Report:
 
     if answer is None:
         raise RoastFailed
+    scores = final_scores(answer.scores, signals)
+    unsafe_headline = mentions_name(answer.headline, resume) or is_planted(answer.headline, text)
     return Report(
         roast=answer.roast.as_list(),
-        scores=answer.scores,
-        total=answer.scores.total,
+        scores=scores,
+        total=scores.total,
         fixes=list(fixes.values())[:MAX_FIXES],
-        headline=SAFE_HEADLINE if mentions_name(answer.headline, resume) else answer.headline,
+        headline=SAFE_HEADLINE if unsafe_headline else answer.headline,
     )

@@ -1,0 +1,167 @@
+/* Hallmark · part of The Stage, stamped in src/index.css · theme: custom · genre: playful · job: try */
+.stage {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: var(--space-lg) var(--space-xl);
+  min-height: 100svh;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding: var(--space-xl) var(--gutter);
+  box-sizing: border-box;
+  color: var(--color-text-primary);
+  font: 400 1rem/1.6 var(--font-body);
+}
+
+.stage h1 {
+  margin: 0;
+  min-width: 0;
+  color: inherit;
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: 0;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+/* Focus lands here to announce the screen, not because it can be pressed. */
+.stage h1:focus {
+  outline: none;
+}
+
+.stage p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font: inherit;
+}
+
+.beam {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 5rem auto;
+  width: 46%;
+  background: linear-gradient(to bottom, var(--beam-strong), var(--beam-soft) 96%);
+  clip-path: polygon(46% 0, 58% 0, 98% 100%, 6% 100%);
+  transition: opacity 900ms var(--ease-stage);
+  pointer-events: none;
+}
+
+.stage[data-lights='low'] .beam {
+  opacity: 0.3;
+}
+
+.words {
+  align-self: center;
+  display: grid;
+  gap: var(--space-xl);
+}
+
+.stage .status {
+  color: var(--color-text-secondary);
+  font-size: clamp(1.75rem, 4vw, 3.4rem);
+}
+
+.stage .ready {
+  font-size: var(--text-hero);
+}
+
+.stage .aside {
+  font-size: var(--text-lead);
+}
+
+.stage .joke {
+  min-height: 3.4em;
+  align-content: center;
+  color: var(--color-accent);
+  font-size: clamp(1.9rem, 4.9vw, 4.4rem);
+  animation: deliver 360ms var(--ease-stage) both;
+}
+
+.stage .joke[data-length='long'] {
+  font-size: clamp(1.6rem, 3.9vw, 3.5rem);
+}
+
+@keyframes deliver {
+  from {
+    opacity: 0;
+    transform: translateY(0.35em) scale(0.985);
+  }
+}
+
+.progress {
+  display: flex;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.progress li {
+  width: 2.75rem;
+  height: 5px;
+  background: var(--color-border);
+  border-radius: var(--radius-full);
+}
+
+.progress li[data-state='told'] {
+  background: var(--color-border-emphasized);
+}
+
+.progress li[data-state='now'] {
+  background: var(--color-accent);
+}
+
+.mic {
+  align-self: end;
+  justify-self: center;
+  width: min(165%, 66svh);
+  margin: 0 -40%;
+  --hairline-stroke: 1.5;
+  --hl-plate: var(--stage-floor);
+  --hl-edge: var(--mic-line);
+  --hl-mid: var(--mic-line-mid);
+  --hl-lo: var(--mic-line-dim);
+  --hl-hi: var(--mic-line-bright);
+}
+
+.controls {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.stage .notice {
+  grid-column: 1 / -1;
+  font-size: var(--text-small);
+}
+
+@media (max-width: 56rem) {
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto auto;
+    padding-block: var(--space-lg);
+  }
+
+  .beam {
+    inset: 0;
+    width: 100%;
+  }
+
+  .mic {
+    width: min(17rem, 34svh);
+    margin: 0;
+  }
+
+  .controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .controls > :first-child:nth-last-child(odd) {
+    grid-column: 1 / -1;
+  }
+}

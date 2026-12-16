@@ -1,0 +1,111 @@
+import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import App from './App'
+import demo from './demo.json'
+
+vi.mock('./figures/Mic', () => ({ Mic: () => null }))
+
+const REPORT = { ...demo, id: 'abc', total: 71, headline: 'My own headline.', truncated: true }
+const respond = (status: number, body: unknown) =>
+  vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(body), { status })))
+const press = (name: string | RegExp) => userEvent.click(screen.getByRole('button', { name }))
+
+async function submit(container: HTMLElement) {
+  const file = new File(['%PDF-'], 'me.pdf', { type: 'application/pdf' })
+  await userEvent.upload(container.querySelector<HTMLInputElement>('input[type=file]')!, file)
+  await press('Roast my resume')
+}
+
+beforeEach(() => {
+  sessionStorage.clear()
+  history.replaceState(null, '')
+  window.scrollTo = vi.fn()
+})
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+})
+
+test('upload, show, report', async () => {
+  respond(200, REPORT)
+  const { container } = render(<App />)
+  await submit(container)
+
+  await waitFor(() => screen.getByRole('button', { name: 'Start the show' }))
+  await press('Play it without sound')
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(demo.roast[0])
+  await press('Next line')
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(demo.roast[1])
+  await press('Skip to the fixes')
+
+  expect(screen.getByText('71')).toBeTruthy()
+  expect(screen.getByText('My own headline.')).toBeTruthy()
+  expect(screen.getByText(/only read the first 7,000/)).toBeTruthy()
+  expect(document.activeElement?.tagName).toBe('H1')
+})
+
+test('the sample works with the server down', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(new TypeError('down'))))
+  render(<App />)
+  await press('Watch a sample roast')
+  await press('Play it without sound')
+  await press('Skip to the fixes')
+  expect(screen.getByText(/This is a sample/)).toBeTruthy()
+  expect(fetch).not.toHaveBeenCalled()
+})
+
+test('a scanned PDF explains itself on the file field', async () => {
+  respond(422, { error: { code: 'no_text', message: 'It is probably a scan.' } })
+  const { container } = render(<App />)
+  await submit(container)
+  await waitFor(() => expect(screen.getAllByText('It is probably a scan.').length).toBeGreaterThan(0))
+  expect(screen.queryByRole('alert')?.textContent ?? '').not.toContain('sample roast')
+})
+
+test('a busy server keeps the file, so trying again is one click', async () => {
+  respond(503, { error: { code: 'busy', message: 'Fully booked.' } })
+  const { container } = render(<App />)
+  await submit(container)
+  await waitFor(() => screen.getByText(/Fully booked.*sample roast/))
+
+  respond(200, REPORT)
+  await press('Roast my resume')
+  await waitFor(() => screen.getByRole('button', { name: 'Start the show' }))
+})
+
+test('cancelling returns to the start without an error', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((_: string, init: RequestInit) => {
+      return new Promise((_, reject) =>
+        init.signal!.addEventListener('abort', () => reject(new DOMException('', 'AbortError'))),
+      )
+    }),
+  )
+  const { container } = render(<App />)
+  await submit(container)
+  await press('Cancel')
+  expect(screen.getByRole('button', { name: 'Roast my resume' })).toBeTruthy()
+  expect(screen.queryByText(/Something went wrong/)).toBeNull()
+})
+
+test('a refresh keeps the report, a new roast clears it', async () => {
+  respond(200, REPORT)
+  const first = render(<App />)
+  await submit(first.container)
+  await waitFor(() => screen.getByRole('button', { name: 'Start the show' }))
+  first.unmount()
+
+  render(<App />)
+  expect(screen.getByText('My own headline.')).toBeTruthy()
+  await press('Roast another resume')
+  expect(sessionStorage.getItem('roast')).toBeNull()
+})
+
+test('the Back button returns to the start', async () => {
+  render(<App />)
+  await press('Watch a sample roast')
+  window.dispatchEvent(new PopStateEvent('popstate'))
+  await waitFor(() => screen.getByRole('button', { name: 'Roast my resume' }))
+})
