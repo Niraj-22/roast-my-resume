@@ -28,10 +28,24 @@ class Fix(Strict):
     why: str
 
 
-class ModelOutput(Strict):
-    """What the model must return."""
+class RoastLines(Strict):
+    """Named slots, not a list: constrained decoding then guarantees exactly five lines."""
 
-    roast: Annotated[list[RoastLine], Field(min_length=5, max_length=5)]
+    opener: RoastLine
+    second: RoastLine
+    third: RoastLine
+    fourth: RoastLine
+    closer: RoastLine
+
+    def as_list(self) -> list[str]:
+        return [self.opener, self.second, self.third, self.fourth, self.closer]
+
+
+class ModelOutput(Strict):
+    """What the model must return, in this order: it plans its jokes before writing them."""
+
+    angles: list[str]
+    roast: RoastLines
     scores: Scores
     fixes: list[Fix]
     headline: Annotated[str, Field(min_length=1, max_length=160)]

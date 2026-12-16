@@ -1,1 +1,40 @@
+/* Hallmark · shape: The Stage · genre: playful · theme: custom · job: try · idea: "The room just before a set: the light is already on the mic, and the next name up is your resume" · vibe: "warm, close, a little dangerous"
+ * paper: oklch(22% 0.068 15) · accent: oklch(84% 0.145 80) · display: Dela Gothic One · body: Onest · hero: an empty stage, the mic in the light, the form as its front edge · nav: wordmark only · footer: one line of small print · imagery: the mic figure · signature: the mic that leans toward the pointer
+ * axes: dark/display-heavy/warm · posture: committed, velvet is the ground and tungsten the only light · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H4 E4 S5 R4 V5 · weakest: R, dropped a brick wall and bulb string so the mic is the only object in the room */
+/* Hallmark · waive 80 · the mic svg is a drawn figure, aria-hidden · the owner asked for a drawn microphone by name, and it answers the pointer and the jokes */
+/* Hallmark · waive 29 · one still beam in one warm hue · the owner chose a spotlight on the mic, and it is the only light source on the stage */
+/* Hallmark · waive 81 · the beam div is the stage light falling on the mic beside it · it is light on the figure, not a missing picture */
+@import '@astryxdesign/core/reset.css';
+@import '@astryxdesign/core/astryx.css';
+@import './theme/club.css';
+@import '@fontsource/dela-gothic-one/latin-400.css';
+@import '@fontsource-variable/onest';
+@import './theme/tokens.css';
 
+html,
+body {
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  background: var(--stage-floor);
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--bulb);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

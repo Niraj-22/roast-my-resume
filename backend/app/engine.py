@@ -7,9 +7,9 @@ from collections import Counter
 
 from pydantic import ValidationError
 
-from app.grounding import mentions_name, problem_with
+from app.grounding import ADVICE, mentions_name, problem_with
 from app.llm import LLM, InvalidOutput, LLMBusy, LLMUnavailable
-from app.prompt import build_messages
+from app.prompt import build_messages, retry_message
 from app.redact import redact
 from app.schemas import MODEL_SCHEMA, Fix, Level, ModelOutput, Report
 from app.signals import count_signals
@@ -30,8 +30,9 @@ def roast_resume(resume: str, level: Level, llm: LLM) -> Report:
     text = redact(resume)
     signals = count_signals(text)
     messages = build_messages(text, level, signals)
-    # A resume with two bullets can't yield three fixes, so don't spend a retry on it.
-    enough_fixes = min(MIN_FIXES, signals.bullets or MIN_FIXES)
+    # Don't spend a retry asking for more fixes than the resume has weak bullets.
+    unmeasured = signals.bullets - signals.bullets_with_numbers
+    enough_fixes = min(MIN_FIXES, max(unmeasured, 1)) if signals.bullets else MIN_FIXES
 
     answer: ModelOutput | None = None
     fixes: dict[str, Fix] = {}
@@ -53,25 +54,28 @@ def roast_resume(resume: str, level: Level, llm: LLM) -> Report:
             break
 
         answer = answer or output
+        rejected: list[tuple[str, str]] = []
         for fix in output.fixes:
             if problem := problem_with(fix, text):
                 stats[f"dropped_{problem}"] += 1
+                rejected.append((fix.after, ADVICE[problem]))
             else:
                 fixes.setdefault(fix.before.casefold(), fix)
         if len(fixes) >= enough_fixes:
             break
+        messages = [*messages, retry_message(rejected)]
 
     # Counts only. Resume text must never reach the logs.
     stats["fixes"] = len(fixes)
     stats["ms"] = round((time.perf_counter() - started) * 1000)
     log.info(json.dumps({"event": "roast", "level": level, **stats}))
 
-    if answer is None or not fixes:
+    if answer is None:
         raise RoastFailed
     return Report(
-        roast=answer.roast,
+        roast=answer.roast.as_list(),
         scores=answer.scores,
         total=answer.scores.total,
         fixes=list(fixes.values())[:MAX_FIXES],
-        headline=SAFE_HEADLINE if mentions_name(answer.headline, text) else answer.headline,
+        headline=SAFE_HEADLINE if mentions_name(answer.headline, resume) else answer.headline,
     )

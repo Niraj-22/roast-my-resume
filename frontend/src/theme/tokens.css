@@ -1,0 +1,40 @@
+/* Every colour, face and size in the app is named here, once. */
+:root {
+  /* The palette. The Astryx theme (club.theme.ts) refers to these names. */
+  --velvet: oklch(22% 0.068 15);
+  --curtain: oklch(28% 0.085 15);
+  --plush: oklch(34% 0.1 15);
+  --seam: oklch(43% 0.095 15);
+  --rail: oklch(66% 0.075 28);
+  --ink: oklch(94% 0.026 75);
+  --dim: oklch(81% 0.042 50);
+  --bulb: oklch(84% 0.145 80);
+  --wince: oklch(84% 0.1 12);
+  --applause: oklch(86% 0.12 150);
+
+  --font-display: 'Dela Gothic One', Impact, sans-serif;
+  --font-body: 'Onest Variable', ui-sans-serif, sans-serif;
+
+  --stage-floor: oklch(17% 0.052 15);
+  --beam-strong: oklch(88% 0.09 78 / 0.3);
+  --beam-soft: oklch(88% 0.09 78 / 0);
+  --mic-line: oklch(84% 0.05 70);
+  --mic-line-mid: oklch(72% 0.05 60);
+  --mic-line-dim: oklch(56% 0.05 40);
+  --mic-line-bright: oklch(92% 0.13 85);
+
+  --text-hero: clamp(2.6rem, 7.4vw, 6.9rem);
+  --text-section: clamp(2rem, 4.2vw, 3.6rem);
+  --text-lead: clamp(1.1rem, 1.5vw, 1.35rem);
+  --text-small: 0.9375rem;
+
+  --space-xs: 0.5rem;
+  --space-sm: 0.75rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+  --section-gap: clamp(5rem, 11vw, 10rem);
+  --gutter: clamp(1.25rem, 4vw, 4rem);
+  --container: 84rem;
+}

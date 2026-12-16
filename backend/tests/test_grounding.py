@@ -20,7 +20,14 @@ def test_accepts_grounded_fix(resume_text):
 
 def test_accepts_number_already_in_the_bullet(resume_text):
     before = "Reduced page load time by 40% by adding Redis caching"
-    assert check(resume_text, before, "Cut page load time 40% by adding Redis caching") is None
+    after = "Added Redis caching to [add which pages], reducing load time by 40%"
+    assert check(resume_text, before, after) is None
+
+
+def test_rejects_swapping_one_word(resume_text):
+    before = "Reduced page load time by 40% by adding Redis caching"
+    after = "Reduced page load time by 40% using Redis caching"
+    assert check(resume_text, before, after) == "cosmetic"
 
 
 def test_before_may_differ_in_spacing_and_quotes(resume_text):
@@ -68,3 +75,40 @@ def test_rejects_unchanged_text(resume_text):
 def test_mentions_name(resume_text):
     assert mentions_name("Priya, your resume needs a nap", resume_text)
     assert not mentions_name("This resume needs a nap", resume_text)
+
+
+SHEET = "Spearheaded a spreadsheet that tracked the team's weekly deployments"
+
+
+@pytest.mark.parametrize(
+    "after",
+    [
+        # Real outputs from the model: no invented number, but an invented project or result.
+        "Implemented an automated deployment dashboard, cutting tracking time by [add number]",
+        "Built a deployment dashboard that replaced manual status meetings for the team",
+        "Created a deployment tracking spreadsheet, reducing status-update time by [add number]",
+    ],
+)
+def test_rejects_invented_story(resume_text, after):
+    assert check(resume_text, SHEET, after) in ("invented_result", "invented_story")
+
+
+@pytest.mark.parametrize(
+    ("before", "after"),
+    [
+        (SHEET, "Built the spreadsheet the team used to track [add number] deployments a week"),
+        (
+            "Helped with onboarding of 3 junior developers",
+            "Onboarded 3 junior developers, who [add result]",
+        ),
+        (BEFORE, "Built [add what you built] in Python and Django, used by [add number] people"),
+    ],
+)
+def test_accepts_blanks_instead_of_claims(resume_text, before, after):
+    assert check(resume_text, before, after) is None
+
+
+def test_same_result_in_another_tense_is_not_invented():
+    before = "Built a forecast in LightGBM for 24,000 products that cut food waste by 19%"
+    after = "Forecast demand for 24,000 products in LightGBM, cutting food waste by 19% across [add number] stores"
+    assert check(before, before, after) is None

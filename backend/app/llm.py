@@ -38,7 +38,7 @@ class GroqLLM:
             response = self.client.chat.completions.create(
                 model=self.model,
                 messages=messages,
-                temperature=0.6,
+                temperature=0.8,
                 max_completion_tokens=2200,
                 reasoning_effort="low",
                 include_reasoning=False,

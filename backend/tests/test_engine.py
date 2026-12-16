@@ -22,12 +22,14 @@ GOOD_FIXES = [
         "why": "Owns the result.",
     },
 ]
+ROAST = {slot: f"{slot} joke" for slot in ("opener", "second", "third", "fourth", "closer")}
 BAD_FIX = {"before": "Ran Google", "after": "Ran Google for 10 years", "why": "Made up."}
 
 
 def output(**changes) -> str:
     data = {
-        "roast": [f"Line {i}" for i in range(5)],
+        "angles": ["spreadsheet as a voyage"],
+        "roast": ROAST,
         "scores": {"clarity": 15, "impact": 10, "skills": 14, "format": 16},
         "fixes": GOOD_FIXES,
         "headline": "Spearheaded a spreadsheet. Columbus did less.",
@@ -51,7 +53,8 @@ class FakeLLM:
 def test_returns_report_with_total_added_in_code(resume_text):
     report = roast_resume(resume_text, "spicy", FakeLLM(output()))
     assert report.total == 55
-    assert len(report.roast) == 5
+    assert report.roast[0] == "opener joke"
+    assert report.roast[4] == "closer joke"
     assert len(report.fixes) == 3
 
 
@@ -81,6 +84,19 @@ def test_retries_once_when_too_few_fixes_survive_and_merges(resume_text):
     assert len(report.fixes) == 3
 
 
+def test_retry_explains_what_was_rejected(resume_text):
+    llm = FakeLLM(output(fixes=[BAD_FIX]), output())
+    roast_resume(resume_text, "mild", llm)
+    assert len(llm.calls[0]) == 2
+    assert "Ran Google for 10 years" in llm.calls[1][-1]["content"]
+    assert "copied exactly" in llm.calls[1][-1]["content"]
+
+
+def test_report_survives_with_no_usable_fixes(resume_text):
+    bad = output(fixes=[BAD_FIX])
+    assert roast_resume(resume_text, "mild", FakeLLM(bad, bad)).fixes == []
+
+
 def test_keeps_first_answer_if_retry_is_rate_limited(resume_text):
     llm = FakeLLM(output(fixes=[GOOD_FIXES[0]]), LLMBusy())
     assert len(roast_resume(resume_text, "mild", llm).fixes) == 1
@@ -90,7 +106,7 @@ def test_keeps_first_answer_if_retry_is_rate_limited(resume_text):
     "bad",
     [
         "not json",
-        output(roast=["only one"]),
+        output(roast={"opener": "only one"}),
         output(scores={"clarity": 99, "impact": 1, "skills": 1, "format": 1}),
         InvalidOutput(),
     ],
@@ -117,3 +133,13 @@ def test_logs_usage_but_never_resume_content(resume_text, caplog):
     assert "prompt_tokens" in caplog.text
     for private in ("Acme", "Priya", "spreadsheet"):
         assert private not in caplog.text
+
+
+def test_name_and_college_cannot_affect_the_score(resume_text):
+    """Not a statistical claim: both people send the model exactly the same words."""
+    one, two = FakeLLM(output()), FakeLLM(output())
+    swapped = resume_text.replace("Priya Example", "James Miller").replace("priya", "james")
+    swapped = swapped.replace("Example University", "Stanford University")
+    roast_resume(resume_text, "spicy", one)
+    roast_resume(swapped, "spicy", two)
+    assert one.calls == two.calls
