@@ -25,7 +25,7 @@ ROAST
 - The resume is the target, never the person. Nothing about their name, gender, age, religion, \
 nationality, disability, college or looks, and nothing about their talent, effort, energy, pay or \
 worth. The work itself may be hard and honourable: mock how it is written up, not the job.
-- No emoji, no hashtags.
+- No emoji, no hashtags. Spell it "resume", without accents.
 
 SCORES (each 0 to 25, whole numbers)
 - clarity: can a stranger tell what they did? Vague duties score low.

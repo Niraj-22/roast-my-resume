@@ -16,10 +16,19 @@ from app.scoring import final_scores
 from app.signals import count_signals
 
 log = logging.getLogger("roast")
+# The model likes typographic hyphens and spaces that many fonts and voices don't handle.
+PLAIN = str.maketrans({"\u2010": "-", "\u2011": "-", "\u00a0": " ", "\u202f": " ", "\u2009": " "})
 MAX_ATTEMPTS = 2
 MIN_FIXES = 3
 MAX_FIXES = 5
 SAFE_HEADLINE = "My resume walked into a comedy club. It did not walk out."
+
+
+def _plain_text(reply: str) -> str:
+    """Works on the raw JSON, where the model may also have written them as escapes."""
+    for code, plain in (("\\u2011", "-"), ("\\u202f", " "), ("\\u00a0", " ")):
+        reply = reply.replace(code, plain)
+    return reply.translate(PLAIN)
 
 
 class RoastFailed(Exception):
@@ -45,7 +54,7 @@ def roast_resume(resume: str, level: Level, llm: LLM) -> Report:
             reply = llm.complete(messages, MODEL_SCHEMA)
             stats["prompt_tokens"] += reply.prompt_tokens
             stats["completion_tokens"] += reply.completion_tokens
-            output = ModelOutput.model_validate_json(reply.text)
+            output = ModelOutput.model_validate_json(_plain_text(reply.text))
         except (InvalidOutput, ValidationError):
             stats["invalid_output"] += 1
             continue

@@ -191,3 +191,25 @@ def test_voice_failure_is_reported_cleanly(api, resume_pdf):
     response = speak(api, roast(api, resume_pdf))
     assert response.status_code == 503
     assert response.json()["error"]["code"] == "voice_unavailable"
+
+
+def test_share_page_and_image_exist_only_once_shared(api, resume_pdf):
+    use_llm(output())
+    roast_id = upload(api, resume_pdf).json()["id"]
+    for path in (f"/r/{roast_id}", f"/api/og/{roast_id}.png"):
+        assert api.get(path).status_code == 404
+
+    api.post(f"/api/roast/{roast_id}/share")
+    page = api.get(f"/r/{roast_id}")
+    assert page.status_code == 200
+    assert "Columbus did less" in page.text
+    assert "script-src" not in page.headers["content-security-policy"]
+    assert api.get(f"/api/og/{roast_id}.png").headers["content-type"] == "image/png"
+
+
+@pytest.mark.parametrize("bad_id", ["nope", str(uuid.UUID(int=0))])
+def test_dead_share_link_is_a_page_not_json(api, bad_id):
+    page = api.get(f"/r/{bad_id}")
+    assert page.status_code == 404
+    assert page.headers["content-type"].startswith("text/html")
+    assert 'href="/"' in page.text

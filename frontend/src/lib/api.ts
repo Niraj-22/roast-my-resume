@@ -30,3 +30,8 @@ export function roastResume(file: File, level: Level, signal?: AbortSignal): Pro
   body.set('level', level)
   return call('/api/roast', { method: 'POST', body, signal })
 }
+
+/** Makes the roast's card public. There is no undo: previews are copied by other sites. */
+export function shareRoast(id: string): Promise<unknown> {
+  return call(`/api/roast/${id}/share`, { method: 'POST' })
+}

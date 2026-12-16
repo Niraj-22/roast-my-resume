@@ -39,8 +39,8 @@ test('upload, show, report', async () => {
   expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(demo.roast[1])
   await press('See fixes')
 
-  expect(screen.getByText('71')).toBeTruthy()
-  expect(screen.getByText('My own headline.')).toBeTruthy()
+  expect(screen.getAllByText('71')).toHaveLength(2) // the report and the card preview
+  expect(screen.getAllByText('My own headline.')).toHaveLength(2)
   expect(screen.getByText(/only read the first 7,000/)).toBeTruthy()
   expect(document.activeElement?.tagName).toBe('H1')
 })
@@ -98,7 +98,7 @@ test('a refresh keeps the report, a new roast clears it', async () => {
   first.unmount()
 
   render(<App />)
-  expect(screen.getByText('My own headline.')).toBeTruthy()
+  expect(screen.getAllByText('My own headline.')).toHaveLength(2)
   await press('Roast another resume')
   expect(sessionStorage.getItem('roast')).toBeNull()
 })

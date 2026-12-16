@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#1e0509" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/fonts/dela-gothic-one.woff2" as="font" type="font/woff2" crossorigin />
+    {% if card %}
+    <title>{{ card.headline }} | Roast My Resume</title>
+    <meta name="description" content="{{ description }}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Roast My Resume" />
+    <meta property="og:title" content="{{ card.headline }}" />
+    <meta property="og:description" content="{{ description }}" />
+    <meta property="og:url" content="{{ base_url }}/r/{{ card.id }}" />
+    <meta property="og:image" content="{{ base_url }}/api/og/{{ card.id }}.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Score {{ card.score }} out of 100. {{ card.headline }}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    {% else %}
+    <title>Nobody on stage | Roast My Resume</title>
+    {% endif %}
+    <style>
+      @font-face { font-family: 'Dela Gothic One'; src: url('/fonts/dela-gothic-one.woff2') format('woff2'); font-display: swap; }
+      @font-face { font-family: 'Onest'; src: url('/fonts/onest.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+      :root {
+        --floor: oklch(17% 0.052 15); --ink: oklch(94% 0.026 75); --dim: oklch(81% 0.042 50);
+        --velvet: oklch(22% 0.068 15); --bulb: oklch(84% 0.145 80);
+        --beam: oklch(88% 0.09 78 / 0.3); --beam-end: oklch(88% 0.09 78 / 0);
+        --display: 'Dela Gothic One', Impact, sans-serif; --body: 'Onest', ui-sans-serif, sans-serif;
+      }
+      *, *::before, *::after { box-sizing: border-box; }
+      html, body { margin: 0; overflow-x: clip; background: var(--floor); }
+      main {
+        position: relative; isolation: isolate; display: grid; min-height: 100svh; max-width: 84rem; margin-inline: auto;
+        grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); grid-template-rows: auto minmax(0, 1fr) auto; gap: 1.5rem 2.5rem;
+        padding: 1.5rem clamp(1.25rem, 4vw, 4rem) 2.5rem; color: var(--ink); font: 400 1rem/1.6 var(--body);
+      }
+      p, h1 { margin: 0; }
+      .wordmark { grid-column: 1 / -1; color: inherit; font: 400 1.125rem/1.2 var(--display); text-decoration: none; justify-self: start; }
+      .beam {
+        position: absolute; z-index: -1; inset: 0 0 5rem auto; width: 46%;
+        background: linear-gradient(to bottom, var(--beam), var(--beam-end) 96%); clip-path: polygon(46% 0, 58% 0, 98% 100%, 6% 100%);
+      }
+      .words { align-self: center; display: grid; gap: 1.5rem; }
+      h1 { min-width: 0; color: var(--bulb); font: 400 clamp(1.7rem, 1rem + 4vw, 4.2rem)/1.12 var(--display); overflow-wrap: break-word; text-wrap: balance; }
+      .score { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.75rem; color: var(--dim); font-size: clamp(1.1rem, 1.5vw, 1.35rem); }
+      .score strong { color: var(--ink); font: 400 clamp(3.5rem, 9vw, 7rem)/0.95 var(--display); }
+      .mic { align-self: end; width: 130%; margin-left: -20%; }
+      .mic svg { display: block; width: 100%; max-height: 60svh; }
+      .next { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; color: var(--dim); }
+      .button {
+        display: inline-grid; place-items: center; min-height: 54px; padding: 0 1.5rem; border-radius: 8px;
+        color: var(--velvet); background: var(--bulb); font-weight: 500; text-decoration: none;
+      }
+      .button:active { transform: translateY(1px); }
+      :focus-visible { outline: 2px solid var(--bulb); outline-offset: 3px; }
+      @media (hover: hover) { .button:hover { background: var(--ink); } }
+      @media (max-width: 56rem) {
+        main { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto; }
+        .beam { inset: 0; width: 100%; }
+        .mic { justify-self: center; width: min(15rem, 60%); margin: 0; }
+        .next { display: grid; text-align: center; }
+      }
+      @media (max-width: 56rem) and (max-height: 40rem) { .mic { display: none; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a class="wordmark" href="/">Roast My Resume</a>
+      <div class="beam" aria-hidden="true"></div>
+      <div class="words">
+        {% if card %}
+        <p class="score"><strong>{{ card.score }}</strong> out of 100, {{ card.level }} heat</p>
+        <h1>{{ card.headline }}</h1>
+        {% else %}
+        <h1>Nobody’s on stage here.</h1>
+        <p class="score">This link is wrong, or that roast was never shared.</p>
+        {% endif %}
+      </div>
+      <div class="mic" aria-hidden="true">{{ mic }}</div>
+      <div class="next">
+        <a class="button" href="/">Roast my resume</a>
+        {% if card %}<span>An AI comedian roasts it out loud, then shows you the fixes.</span>{% endif %}
+      </div>
+    </main>
+  </body>
+</html>

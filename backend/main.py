@@ -16,6 +16,7 @@ from app.limits import LimitReached, refund, take, take_clip, take_voice, visito
 from app.llm import LLM, GroqLLM, LLMBusy, LLMUnavailable
 from app.pdf import MAX_BYTES, ResumeError, extract_text
 from app.schemas import Level, Report
+from app.share import preview_image, share_page
 from app.speech import GroqVoice, Voice, script, sign, speakable, verify
 
 logging.basicConfig(level=logging.WARNING, format="%(message)s")
@@ -185,6 +186,31 @@ def get_card(roast_id: UUID, settings: SettingsDep) -> Card:
     return card
 
 
+# Shared cards never change, so previews can be cached. Dead links must not be.
+CACHED = {"Cache-Control": "public, max-age=3600"}
+PAGE_HEADERS = {
+    "Content-Security-Policy": (
+        "default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self'; "
+        "base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    ),
+    "X-Content-Type-Options": "nosniff",
+}
+
+
+@app.get("/api/og/{roast_id}.png")
+def get_preview_image(roast_id: UUID, settings: SettingsDep) -> Response:
+    return Response(
+        preview_image(get_card(roast_id, settings)), media_type="image/png", headers=CACHED
+    )
+
+
 @app.get("/r/{roast_id}", response_class=HTMLResponse)
-def share_page(roast_id: str) -> str:
-    return "<!doctype html><title>Roast My Resume</title><p>Share page placeholder</p>"
+def get_share_page(roast_id: str, settings: SettingsDep) -> HTMLResponse:
+    try:
+        card = get_card(UUID(roast_id), settings)
+    except (ValueError, ApiError):  # malformed, unknown or never shared: all just a dead link
+        card = None
+    page = share_page(card, settings.public_base_url)
+    if card is None:
+        return HTMLResponse(page, 404, PAGE_HEADERS | {"Cache-Control": "no-store"})
+    return HTMLResponse(page, 200, PAGE_HEADERS | CACHED)

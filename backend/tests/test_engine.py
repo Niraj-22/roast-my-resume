@@ -163,3 +163,10 @@ def test_name_and_college_cannot_affect_the_score(resume_text):
     roast_resume(resume_text, "spicy", one)
     roast_resume(swapped, "spicy", two)
     assert one.calls == two.calls
+
+
+def test_exotic_hyphens_and_spaces_become_ordinary_ones(resume_text):
+    report = roast_resume(
+        resume_text, "mild", FakeLLM(output(headline="Corporate\u2011speak at 63\u202f%"))
+    )
+    assert report.headline == "Corporate-speak at 63 %"

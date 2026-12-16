@@ -1,8 +1,9 @@
-import { useState } from 'react'
 import { Button } from '@astryxdesign/core/Button'
 import { ProgressBar } from '@astryxdesign/core/ProgressBar'
 import { Blanks } from '../../components/Blanks'
+import { CopyButton } from '../../components/CopyButton'
 import type { Report as ReportData, Scores } from '../../lib/types'
+import { Share } from '../share/Share'
 import styles from './report.module.css'
 
 const PARTS: { key: keyof Scores; label: string; meaning: string }[] = [
@@ -77,7 +78,7 @@ export function Report({ report, isSample, onReplay, onRestart }: Props) {
                     <Blanks text={fix.after} />
                   </p>
                   <p className={styles.quiet}>{fix.why}</p>
-                  <CopyButton text={fix.after} />
+                  <CopyButton text={fix.after} label="Copy rewrite" className={styles.copy} />
                 </li>
               ))}
             </ol>
@@ -96,6 +97,8 @@ export function Report({ report, isSample, onReplay, onRestart }: Props) {
         </ol>
       </section>
 
+      {report.id && <Share id={report.id} total={report.total} headline={report.headline} />}
+
       <footer className={styles.actions}>
         <Button
           label={isSample ? 'Roast my resume' : 'Roast another resume'}
@@ -107,18 +110,4 @@ export function Report({ report, isSample, onReplay, onRestart }: Props) {
       </footer>
     </main>
   )
-}
-
-function CopyButton({ text }: { text: string }) {
-  const [label, setLabel] = useState('Copy rewrite')
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(text)
-      setLabel('Copied')
-    } catch {
-      setLabel('Select the text to copy it')
-    }
-    setTimeout(() => setLabel('Copy rewrite'), 2000)
-  }
-  return <Button label={label} variant="secondary" onClick={copy} className={styles.copy} />
 }
