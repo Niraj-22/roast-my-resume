@@ -76,6 +76,8 @@ SettingsDep = Annotated[Settings, Depends(get_settings)]
 
 
 def get_llm(settings: SettingsDep) -> LLM:
+    if not settings.groq_api_key:
+        log.error("GROQ_API_KEY is not set, so every roast will fail")
     return GroqLLM(settings.groq_api_key, settings.groq_model)
 
 
@@ -112,6 +114,7 @@ def create_roast(
     try:
         report = roast_resume(resume.text, level, llm)
     except (LLMBusy, LLMUnavailable) as error:
+        log.error("AI call failed: %s", type(error.__cause__ or error).__name__)
         with psycopg.connect(settings.database_url) as db:
             refund(db, turn)
         raise ApiError(*(BUSY if isinstance(error, LLMBusy) else AI_DOWN)) from error
