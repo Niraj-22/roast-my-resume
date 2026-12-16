@@ -1,0 +1,125 @@
+import uuid
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.config import Settings, get_settings
+from app.llm import LLMBusy, LLMUnavailable
+from main import app, get_llm
+from tests.conftest import RESUME, make_pdf
+from tests.test_engine import FakeLLM, output
+
+
+@pytest.fixture
+def api(db_url):
+    settings = Settings(_env_file=None, database_url=db_url, ip_hash_secret="test")
+    app.dependency_overrides[get_settings] = lambda: settings
+    yield TestClient(app)
+    app.dependency_overrides.clear()
+
+
+def use_llm(*replies) -> FakeLLM:
+    llm = FakeLLM(*replies)
+    app.dependency_overrides[get_llm] = lambda: llm
+    return llm
+
+
+def upload(api, data: bytes, level="spicy"):
+    files = {"file": ("resume.pdf", data, "application/pdf")}
+    return api.post("/api/roast", files=files, data={"level": level})
+
+
+def test_roast_returns_report(api, resume_pdf):
+    use_llm(output())
+    response = upload(api, resume_pdf)
+    assert response.status_code == 200
+    body = response.json()
+    assert uuid.UUID(body["id"])
+    assert body["total"] == 55
+    assert len(body["roast"]) == 5
+    assert body["truncated"] is False
+
+
+def test_card_is_private_until_shared(api, resume_pdf):
+    use_llm(output())
+    roast_id = upload(api, resume_pdf).json()["id"]
+    assert api.get(f"/api/roast/{roast_id}").status_code == 404
+
+    assert api.post(f"/api/roast/{roast_id}/share").status_code == 200
+    card = api.get(f"/api/roast/{roast_id}")
+    assert card.json() == {
+        "id": roast_id,
+        "level": "spicy",
+        "score": 55,
+        "headline": "Spearheaded a spreadsheet. Columbus did less.",
+    }
+
+
+def test_unknown_and_malformed_ids_are_404(api):
+    assert api.get(f"/api/roast/{uuid.uuid4()}").status_code == 404
+    assert api.post(f"/api/roast/{uuid.uuid4()}/share").status_code == 404
+    assert api.get("/api/roast/not-an-id").status_code == 404
+
+
+@pytest.mark.parametrize(
+    ("data", "code"),
+    [(b"nope", "not_pdf"), (make_pdf([""]), "no_text"), (make_pdf([RESUME] * 3), "too_many_pages")],
+)
+def test_bad_pdf_explains_itself_and_costs_nothing(api, data, code):
+    llm = use_llm()
+    response = upload(api, data)
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == code
+    assert response.json()["error"]["message"]
+    assert llm.calls == []
+
+
+def test_unknown_level_is_rejected(api, resume_pdf):
+    use_llm()
+    response = upload(api, resume_pdf, level="nuclear")
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "bad_request"
+
+
+@pytest.mark.parametrize(
+    ("failure", "status", "code"),
+    [
+        (LLMBusy(), 503, "busy"),
+        (LLMUnavailable(), 503, "ai_unavailable"),
+    ],
+)
+def test_ai_failure_is_friendly_and_refunded(api, resume_pdf, failure, status, code):
+    for _ in range(8):  # more than the visitor limit
+        use_llm(failure)
+        response = upload(api, resume_pdf)
+        assert response.status_code == status
+        assert response.json()["error"]["code"] == code
+
+
+def test_unusable_output_is_friendly(api, resume_pdf):
+    use_llm("not json", "not json")
+    response = upload(api, resume_pdf)
+    assert response.status_code == 502
+    assert response.json()["error"]["code"] == "bad_output"
+
+
+def test_visitor_limit_returns_429(api, resume_pdf):
+    for _ in range(5):
+        use_llm(output())
+        assert upload(api, resume_pdf).status_code == 200
+    use_llm(output())
+    response = upload(api, resume_pdf)
+    assert response.status_code == 429
+    assert response.json()["error"]["code"] == "visitor_limit"
+
+
+def test_database_outage_is_friendly(api, resume_pdf):
+    use_llm(output())
+    app.dependency_overrides[get_settings] = lambda: Settings(
+        _env_file=None,
+        database_url="postgresql://x:x@127.0.0.1:1/x?connect_timeout=1",
+        ip_hash_secret="t",
+    )
+    response = upload(api, resume_pdf)
+    assert response.status_code == 503
+    assert response.json()["error"]["code"] == "unavailable"

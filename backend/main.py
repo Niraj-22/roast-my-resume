@@ -1,12 +1,143 @@
-from fastapi import FastAPI
-from fastapi.responses import HTMLResponse
+import logging
+import os
+from typing import Annotated
+from uuid import UUID
+
+import psycopg
+from fastapi import Depends, FastAPI, File, Form, Request, UploadFile
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import HTMLResponse, JSONResponse
+
+from app.config import Settings, get_settings
+from app.db import Card, public_card, publish, save_roast
+from app.engine import RoastFailed, roast_resume
+from app.limits import LimitReached, refund, take, visitor_key
+from app.llm import LLM, GroqLLM, LLMBusy, LLMUnavailable
+from app.pdf import MAX_BYTES, ResumeError, extract_text
+from app.schemas import Level, Report
+
+logging.basicConfig(level=logging.WARNING, format="%(message)s")
+logging.getLogger("roast").setLevel(logging.INFO)
+log = logging.getLogger("roast")
 
 app = FastAPI(title="Roast My Resume API", docs_url="/api/docs", openapi_url="/api/openapi.json")
+
+
+class ApiError(Exception):
+    def __init__(self, status: int, code: str, message: str):
+        self.status, self.code, self.message = status, code, message
+
+
+# Plain tuples, raised as fresh exceptions: a reused exception object would keep its traceback,
+# and with it the visitor's resume, in memory.
+BUSY = (503, "busy", "The comedian is fully booked right now. Try again in a minute.")
+AI_DOWN = (503, "ai_unavailable", "The comedian isn't answering. Try again in a minute.")
+BAD_OUTPUT = (502, "bad_output", "The comedian lost their notes. Try again.")
+NOT_FOUND = (404, "not_found", "There's no shared roast at this link.")
+LIMITS = {
+    "visitor": (429, "visitor_limit", "That's 5 roasts this hour. Come back in the next one."),
+    "site": (429, "site_limit", "Tonight's shows are sold out. New ones open tomorrow."),
+}
+
+
+class RoastResponse(Report):
+    id: UUID
+    truncated: bool
+
+
+def _error(status: int, code: str, message: str) -> JSONResponse:
+    return JSONResponse({"error": {"code": code, "message": message}}, status)
+
+
+@app.exception_handler(ApiError)
+def on_api_error(_: Request, error: ApiError) -> JSONResponse:
+    return _error(error.status, error.code, error.message)
+
+
+@app.exception_handler(ResumeError)
+def on_resume_error(_: Request, error: ResumeError) -> JSONResponse:
+    return _error(422, error.code, error.message)
+
+
+@app.exception_handler(RequestValidationError)
+def on_bad_request(request: Request, _: RequestValidationError) -> JSONResponse:
+    if request.url.path.startswith(("/api/roast/", "/api/og/")):  # a malformed id
+        return _error(*NOT_FOUND)
+    return _error(422, "bad_request", "Choose a PDF and a heat level, then try again.")
+
+
+@app.exception_handler(psycopg.Error)
+def on_database_error(_: Request, error: psycopg.Error) -> JSONResponse:
+    log.error("database error: %s", type(error).__name__)
+    return _error(503, "unavailable", "Something broke on our side. Try again in a minute.")
+
+
+SettingsDep = Annotated[Settings, Depends(get_settings)]
+
+
+def get_llm(settings: SettingsDep) -> LLM:
+    return GroqLLM(settings.groq_api_key, settings.groq_model)
+
+
+def client_ip(request: Request) -> str:
+    # Only Vercel's edge sets this header reliably. Anywhere else a visitor could forge it.
+    if os.environ.get("VERCEL") and (ip := request.headers.get("x-real-ip")):
+        return ip
+    return request.client.host if request.client else "unknown"
 
 
 @app.get("/api/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.post("/api/roast")
+def create_roast(
+    request: Request,
+    file: Annotated[UploadFile, File()],
+    level: Annotated[Level, Form()],
+    settings: SettingsDep,
+    llm: Annotated[LLM, Depends(get_llm)],
+) -> RoastResponse:
+    resume = extract_text(file.file.read(MAX_BYTES + 1))
+    visitor = visitor_key(client_ip(request), settings.ip_hash_secret)
+
+    # Connections are short, so none is held open during the slow AI call.
+    with psycopg.connect(settings.database_url) as db:
+        try:
+            turn = take(db, visitor)
+        except LimitReached as error:
+            raise ApiError(*LIMITS[error.scope]) from error
+
+    try:
+        report = roast_resume(resume.text, level, llm)
+    except (LLMBusy, LLMUnavailable) as error:
+        with psycopg.connect(settings.database_url) as db:
+            refund(db, turn)
+        raise ApiError(*(BUSY if isinstance(error, LLMBusy) else AI_DOWN)) from error
+    except RoastFailed as error:
+        raise ApiError(*BAD_OUTPUT) from error
+
+    with psycopg.connect(settings.database_url) as db:
+        roast_id = save_roast(db, level, report.total, report.headline)
+    return RoastResponse(id=roast_id, truncated=resume.truncated, **report.model_dump())
+
+
+@app.post("/api/roast/{roast_id}/share")
+def share_roast(roast_id: UUID, settings: SettingsDep) -> Card:
+    with psycopg.connect(settings.database_url) as db:
+        if not publish(db, roast_id):
+            raise ApiError(*NOT_FOUND)
+        return public_card(db, roast_id)
+
+
+@app.get("/api/roast/{roast_id}")
+def get_card(roast_id: UUID, settings: SettingsDep) -> Card:
+    with psycopg.connect(settings.database_url) as db:
+        card = public_card(db, roast_id)
+    if card is None:
+        raise ApiError(*NOT_FOUND)
+    return card
 
 
 @app.get("/r/{roast_id}", response_class=HTMLResponse)

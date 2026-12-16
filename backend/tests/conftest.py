@@ -1,8 +1,12 @@
 import io
+import os
 
+import psycopg
 import pytest
 from pypdf import PdfReader, PdfWriter
 from reportlab.pdfgen import canvas
+
+from app.db import migrate
 
 RESUME = """Priya Example
 priya@example.com | +91 98765 43210 | linkedin.com/in/priya-example
@@ -48,3 +52,20 @@ def resume_text() -> str:
 @pytest.fixture
 def resume_pdf() -> bytes:
     return make_pdf([RESUME])
+
+
+TEST_DATABASE_URL = os.environ.get(
+    "TEST_DATABASE_URL", "postgresql://postgres:postgres@localhost:54329/roast_test"
+)
+
+
+@pytest.fixture(scope="session")
+def _migrated():
+    migrate(TEST_DATABASE_URL)
+
+
+@pytest.fixture
+def db_url(_migrated) -> str:
+    with psycopg.connect(TEST_DATABASE_URL) as db:
+        db.execute("truncate roasts, usage")
+    return TEST_DATABASE_URL
