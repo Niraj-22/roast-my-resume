@@ -6,6 +6,8 @@
  * and later repeat the line, and a timer always stands behind the voice so the show can't hang.
  */
 
+import { bestVoice } from './voice'
+
 export type Synth = Pick<SpeechSynthesis, 'speak' | 'cancel' | 'getVoices'>
 
 export interface ShowState {
@@ -87,8 +89,7 @@ export function createShow(lines: string[], { synth, muted = false, onChange, on
 
     const speech = new SpeechSynthesisUtterance(text)
     speech.lang = 'en-US'
-    const voices = synth.getVoices().filter((voice) => voice.lang.startsWith('en'))
-    const voice = voices.find((v) => v.default) ?? voices[0]
+    const voice = bestVoice(synth.getVoices())
     if (voice) {
       speech.voice = voice
       speech.lang = voice.lang

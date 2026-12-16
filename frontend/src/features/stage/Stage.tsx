@@ -21,6 +21,7 @@ export function Stage({ lines, isSample, onDone }: Props) {
   useEffect(() => {
     const running = createShow(lines, { synth: synth(), onChange: setState, onLand: () => mic.current?.knock() })
     show.current = running
+    synth()?.getVoices() // Chrome only starts loading its voices when first asked
     setState(running.state())
     const hide = () => document.hidden && running.pause()
     document.addEventListener('visibilitychange', hide)
