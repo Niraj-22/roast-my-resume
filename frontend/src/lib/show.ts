@@ -1,26 +1,25 @@
 /**
- * Runs the roast: one line at a time, spoken when the browser can, on a reading timer when it can't.
+ * Runs the roast one line at a time: spoken when it can be, on a reading timer when it can't.
  *
- * Browser speech is unreliable. It may be missing, blocked, never start, or never say it finished,
- * and pausing it loses the line on Android. So each line is its own utterance, "pause" means stop
- * and later repeat the line, and a timer always stands behind the voice so the show can't hang.
+ * No voice is fully reliable. Clips run out, and browser speech may be missing, blocked, never start
+ * or never say it finished. So the show has a list of speakers and moves down it when one fails,
+ * "pause" means stop and later repeat the line, and a timer always stands behind the voice so the
+ * show can't hang.
  */
 
-import { bestVoice } from './voice'
-
-export type Synth = Pick<SpeechSynthesis, 'speak' | 'cancel' | 'getVoices'>
+import type { Speaker } from './speakers'
 
 export interface ShowState {
   line: number
   status: 'ready' | 'playing' | 'paused' | 'done'
   muted: boolean
-  /** The browser couldn't speak, so the show is running on the timer. */
+  /** Nothing here can speak, so the show is running on the timer. */
   silent: boolean
 }
 
 interface Options {
-  synth?: Synth
-  muted?: boolean
+  /** Best first. */
+  speakers?: Speaker[]
   onChange?: (state: ShowState) => void
   /** A line has just been delivered. */
   onLand?: (line: number) => void
@@ -28,38 +27,28 @@ interface Options {
 
 const BEAT_MS = 900 // the pause for a laugh
 const START_WITHIN_MS = 4000 // voices that load over the network are slow to begin
-const AFTER_CANCEL_MS = 120 // Chrome can drop a line spoken right after cancel()
-const MAX_FAILURES = 2
+const MAX_FAILURES = 2 // in a row, before moving on to the next speaker
 const readingTime = (line: string) => Math.max(2600, line.split(/\s+/).length * 360)
 
-export function createShow(lines: string[], { synth, muted = false, onChange, onLand }: Options = {}) {
-  let state: ShowState = { line: 0, status: 'ready', muted, silent: !synth }
+export function createShow(lines: string[], { speakers = [], onChange, onLand }: Options = {}) {
+  const queue = [...speakers]
+  let state: ShowState = { line: 0, status: 'ready', muted: false, silent: !queue.length }
   let timer: ReturnType<typeof setTimeout> | undefined
-  let turn = 0 // events from an earlier turn are stale and ignored
-  let failures = 0 // in a row
-  let justCancelled = false
-  // Chrome drops an utterance's events if nothing else refers to it.
-  let utterance: SpeechSynthesisUtterance | undefined
+  let failures = 0
 
   function update(change: Partial<ShowState>) {
     state = { ...state, ...change }
     onChange?.(state)
   }
 
-  function halt() {
-    turn++
+  function after(ms: number, then: () => void) {
     clearTimeout(timer)
-    if (utterance) {
-      synth?.cancel()
-      justCancelled = true
-    }
-    utterance = undefined
+    timer = setTimeout(then, ms)
   }
 
-  function after(ms: number, then: () => void) {
-    const mine = turn
+  function halt() {
     clearTimeout(timer)
-    timer = setTimeout(() => mine === turn && then(), ms)
+    queue[0]?.cancel()
   }
 
   function land() {
@@ -67,8 +56,8 @@ export function createShow(lines: string[], { synth, muted = false, onChange, on
     halt()
     onLand?.(line)
     after(BEAT_MS, () => {
-      if (line + 1 >= lines.length) return update({ status: 'done' })
-      deliver(line + 1)
+      if (line + 1 >= lines.length) update({ status: 'done' })
+      else deliver(line + 1)
     })
   }
 
@@ -76,43 +65,30 @@ export function createShow(lines: string[], { synth, muted = false, onChange, on
     halt()
     update({ line, status: 'playing' })
     const text = lines[line]
-    if (state.muted || state.silent || !synth) return after(readingTime(text), land)
+    const speaker = queue[0]
+    if (state.muted || !speaker) return after(readingTime(text), land)
 
-    const mine = turn
-    const current = (action: () => void) => () => void (mine === turn && action())
-    const giveUp = (blocked = false) => {
+    const fail = (final: boolean) => {
       halt()
       failures++
-      if (blocked || failures >= MAX_FAILURES) update({ silent: true })
+      if (final || failures >= MAX_FAILURES) {
+        queue.shift()
+        failures = 0
+        if (queue.length) return deliver(line)
+        update({ silent: true })
+      }
       after(readingTime(text), land)
     }
 
-    const speech = new SpeechSynthesisUtterance(text)
-    speech.lang = 'en-US'
-    const voice = bestVoice(synth.getVoices())
-    if (voice) {
-      speech.voice = voice
-      speech.lang = voice.lang
-    }
-    speech.onstart = current(() => {
-      failures = 0
-      after(readingTime(text) * 2.5 + 3000, land)
+    after(START_WITHIN_MS, () => fail(false))
+    speaker.speak(line, text, {
+      start: () => {
+        failures = 0
+        after(readingTime(text) * 2.5 + 3000, land)
+      },
+      end: land,
+      fail,
     })
-    speech.onend = current(() => {
-      utterance = undefined // it finished by itself, so there is nothing to cancel
-      land()
-    })
-    speech.onerror = (event) => current(() => giveUp(event.error === 'not-allowed'))()
-
-    const begin = () => {
-      utterance = speech
-      after(START_WITHIN_MS, () => giveUp())
-      synth.speak(speech)
-    }
-    // The first line must be spoken inside the tap that started the show, so it never waits.
-    if (justCancelled) after(AFTER_CANCEL_MS, begin)
-    else begin()
-    justCancelled = false
   }
 
   return {

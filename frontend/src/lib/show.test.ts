@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { createShow, type ShowState, type Synth } from './show'
+import { createShow, type ShowState } from './show'
+import { browserSpeaker, clipSpeaker, type Synth } from './speakers'
 
 const LINES = ['First joke here.', 'Second joke here.', 'Last joke here.']
 
@@ -28,7 +29,8 @@ function fakeSynth() {
 function setup(synth?: Synth) {
   const states: ShowState[] = []
   const onLand = vi.fn()
-  const show = createShow(LINES, { synth, onChange: (s) => states.push(s), onLand })
+  const speakers = synth ? [browserSpeaker(synth)] : []
+  const show = createShow(LINES, { speakers, onChange: (s) => states.push(s), onLand })
   return { show, onLand, now: () => show.state() }
 }
 
@@ -187,4 +189,61 @@ test('can be replayed after it finishes', () => {
   vi.advanceTimersByTime(60_000)
   show.play()
   expect(now()).toMatchObject({ line: 0, status: 'playing' })
+})
+
+/** An audio element we control. */
+function fakeAudio() {
+  const audio = { src: '', onplaying: null, onended: null, onerror: null, pause: vi.fn() } as unknown as HTMLAudioElement
+  const played: string[] = []
+  audio.play = vi.fn(async () => void played.push(audio.src))
+  return { audio, played }
+}
+
+test('plays recorded clips when there are some, not the browser voice', async () => {
+  const voice = fakeSynth()
+  const { audio, played } = fakeAudio()
+  const clips = clipSpeaker(async (line) => `clip-${line}`, audio)
+  const show = createShow(LINES, { speakers: [clips, browserSpeaker(voice.synth)] })
+  show.play()
+  await vi.advanceTimersByTimeAsync(0)
+  expect(played.at(-1)).toBe('clip-0')
+  audio.onplaying?.({} as Event)
+  audio.onended?.({} as Event)
+  await vi.advanceTimersByTimeAsync(1500)
+  expect(played.at(-1)).toBe('clip-1')
+  expect(voice.spoken).toHaveLength(0)
+})
+
+test('unlocks audio inside the tap, before the clip has arrived', () => {
+  const { audio } = fakeAudio()
+  const show = createShow(LINES, { speakers: [clipSpeaker(() => new Promise(() => {}), audio)] })
+  show.play()
+  expect(audio.play).toHaveBeenCalledTimes(1)
+})
+
+test('if a clip fails, the browser voice takes over for the rest of the show', async () => {
+  const voice = fakeSynth()
+  const { audio } = fakeAudio()
+  const load = vi.fn(async () => Promise.reject(new Error('429')))
+  const show = createShow(LINES, { speakers: [clipSpeaker(load, audio), browserSpeaker(voice.synth)] })
+  show.play()
+  await vi.advanceTimersByTimeAsync(200)
+  expect(voice.spoken.map((u) => u.text)).toEqual([LINES[0]])
+  voice.start()
+  voice.end()
+  await vi.advanceTimersByTimeAsync(1500)
+  expect(voice.spoken).toHaveLength(2)
+  expect(load).toHaveBeenCalledTimes(1)
+})
+
+test('a clip that arrives after pausing stays quiet', async () => {
+  const { audio, played } = fakeAudio()
+  let arrive: (url: string) => void = () => {}
+  const show = createShow(LINES, { speakers: [clipSpeaker(() => new Promise((r) => (arrive = r)), audio)] })
+  show.play()
+  show.pause()
+  arrive('late-clip')
+  await vi.advanceTimersByTimeAsync(10_000)
+  expect(played).not.toContain('late-clip')
+  expect(show.state()).toMatchObject({ line: 0, status: 'paused' })
 })

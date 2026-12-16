@@ -1,27 +1,42 @@
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '@astryxdesign/core/Button'
 import { Mic, type MicRef } from '../../figures/Mic'
+import type { ClipLoader } from '../../lib/clips'
 import { createShow, type Show, type ShowState } from '../../lib/show'
+import { browserSpeaker, clipSpeaker, type Speaker } from '../../lib/speakers'
 import styles from './stage.module.css'
 
 interface Props {
   lines: string[]
+  /** Recordings of the lines, if there are any. */
+  clips?: ClipLoader
   isSample: boolean
   onDone: () => void
 }
 
-const synth = () => ('speechSynthesis' in window ? window.speechSynthesis : undefined)
+/** Best voice first: the recording, then whatever the browser has. */
+function findSpeakers(clips?: ClipLoader): Speaker[] {
+  const speakers: Speaker[] = []
+  if (clips) {
+    clips(0).catch(() => {}) // start loading now, so the first joke begins on the tap
+    speakers.push(clipSpeaker(clips, new Audio()))
+  }
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.getVoices() // Chrome only starts loading its voices when first asked
+    speakers.push(browserSpeaker(window.speechSynthesis))
+  }
+  return speakers
+}
 
-export function Stage({ lines, isSample, onDone }: Props) {
+export function Stage({ lines, clips, isSample, onDone }: Props) {
   const mic = useRef<MicRef>(null)
   const show = useRef<Show>(null)
   const line = useRef<HTMLHeadingElement>(null)
   const [state, setState] = useState<ShowState>({ line: 0, status: 'ready', muted: false, silent: false })
 
   useEffect(() => {
-    const running = createShow(lines, { synth: synth(), onChange: setState, onLand: () => mic.current?.knock() })
+    const running = createShow(lines, { speakers: findSpeakers(clips), onChange: setState, onLand: () => mic.current?.knock() })
     show.current = running
-    synth()?.getVoices() // Chrome only starts loading its voices when first asked
     setState(running.state())
     const hide = () => document.hidden && running.pause()
     document.addEventListener('visibilitychange', hide)
@@ -29,7 +44,7 @@ export function Stage({ lines, isSample, onDone }: Props) {
       document.removeEventListener('visibilitychange', hide)
       running.stop()
     }
-  }, [lines])
+  }, [lines, clips])
 
   const started = state.status !== 'ready'
   useEffect(() => {
@@ -94,14 +109,14 @@ export function Stage({ lines, isSample, onDone }: Props) {
         />
         {!state.silent && (
           <Button
-            label={state.muted ? 'Turn sound on' : 'Turn sound off'}
+            label={state.muted ? 'Sound on' : 'Sound off'}
             variant="secondary"
             size="lg"
             onClick={() => show.current?.setMuted(!state.muted)}
           />
         )}
         <Button label="Next line" variant="secondary" size="lg" onClick={() => show.current?.skip()} />
-        <Button label="Skip to the fixes" variant="ghost" size="lg" onClick={onDone} />
+        <Button label="See fixes" variant="ghost" size="lg" onClick={onDone} />
       </div>
       {state.silent && <p className={styles.notice}>This browser has no voice, so you’re reading this one.</p>}
     </main>

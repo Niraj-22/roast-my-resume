@@ -10,6 +10,8 @@ import psycopg
 
 PER_VISITOR_HOURLY = 5
 PER_DAY = 45  # Groq's 200K daily tokens at roughly 4K a roast, with some headroom
+VOICED_PER_DAY = 6  # 3,600 voice tokens a day at roughly 110 a line, five lines each
+VOICED_PER_VISITOR = 2
 
 
 class LimitReached(Exception):
@@ -35,21 +37,11 @@ def visitor_key(ip: str, secret: str) -> str:
     return hmac.new(secret.encode(), ip.encode(), hashlib.sha256).hexdigest()[:32]
 
 
-def take(
-    db: psycopg.Connection,
-    visitor: str,
-    per_visitor: int = PER_VISITOR_HOURLY,
-    per_day: int = PER_DAY,
-) -> Turn:
-    """Use one turn, or raise LimitReached. Both counters move together or not at all."""
-    now = datetime.now(UTC)
-    hour = now.replace(minute=0, second=0, microsecond=0)
-    counters = (
-        ("visitor", f"visitor:{visitor}", hour, per_visitor),
-        ("site", "site", hour.replace(hour=0), per_day),
-    )
+def _take_all(db: psycopg.Connection, counters: list[tuple[str, str, datetime, int]]) -> Turn:
+    """Add one to every (scope, key, window, limit), or raise LimitReached and add to none."""
     with db.transaction():
-        db.execute("delete from usage where window_start < %s", [now - timedelta(days=1)])
+        yesterday = datetime.now(UTC) - timedelta(days=1)
+        db.execute("delete from usage where window_start < %s", [yesterday])
         for scope, key, window, limit in counters:
             # The check and the increment are one statement, so parallel requests can't slip past.
             row = db.execute(
@@ -64,6 +56,47 @@ def take(
             if row is None:
                 raise LimitReached(scope)
     return Turn(tuple((key, window) for _, key, window, _ in counters))
+
+
+def _hour_and_day() -> tuple[datetime, datetime]:
+    hour = datetime.now(UTC).replace(minute=0, second=0, microsecond=0)
+    return hour, hour.replace(hour=0)
+
+
+def take(
+    db: psycopg.Connection,
+    visitor: str,
+    per_visitor: int = PER_VISITOR_HOURLY,
+    per_day: int = PER_DAY,
+) -> Turn:
+    """Use one roast, or raise LimitReached."""
+    hour, day = _hour_and_day()
+    return _take_all(
+        db, [("visitor", f"visitor:{visitor}", hour, per_visitor), ("site", "site", day, per_day)]
+    )
+
+
+def take_voice(db: psycopg.Connection, visitor: str) -> bool:
+    """Whether this roast gets the AI voice. Two a day each, so one visitor can't use them all."""
+    _, day = _hour_and_day()
+    try:
+        _take_all(
+            db,
+            [
+                ("visitor", f"voice:{visitor}", day, VOICED_PER_VISITOR),
+                ("site", "voice", day, VOICED_PER_DAY),
+            ],
+        )
+    except LimitReached:
+        return False
+    return True
+
+
+def take_clip(db: psycopg.Connection, token: str) -> None:
+    """Each line may be fetched twice: once to play and once to recover from a dropped request."""
+    _, day = _hour_and_day()
+    digest = hashlib.sha256(token.encode()).hexdigest()[:32]
+    _take_all(db, [("clip", f"clip:{digest}", day, 2)])
 
 
 def refund(db: psycopg.Connection, turn: Turn) -> None:

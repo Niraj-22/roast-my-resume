@@ -1,15 +1,17 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import demo from './demo.json'
 import { Landing } from './features/landing/Landing'
 import { Report } from './features/report/Report'
 import { Loading } from './features/stage/Loading'
 import { Stage } from './features/stage/Stage'
 import { ApiError, roastResume } from './lib/api'
+import { roastClips, sampleClips } from './lib/clips'
 import type { Level, Report as ReportData } from './lib/types'
 
 type View = 'landing' | 'loading' | 'stage' | 'report'
 interface Saved {
   report: ReportData
+  level: Level
   isSample: boolean
 }
 
@@ -81,7 +83,7 @@ export default function App() {
     leaveLanding('loading')
     try {
       const report = await roastResume(file, level, controller.signal)
-      perform({ report, isSample: false })
+      perform({ report, level, isSample: false })
       setView('stage')
     } catch (error) {
       if (controller.signal.aborted) return
@@ -91,15 +93,20 @@ export default function App() {
   }
 
   function sample() {
-    perform({ report: demo, isSample: true })
+    perform({ report: demo, level: 'spicy', isSample: true })
     leaveLanding('stage')
   }
 
+  const clips = useMemo(
+    () => (saved?.isSample ? sampleClips : saved ? roastClips(saved.report, saved.level) : undefined),
+    [saved],
+  )
   const finish = useCallback(() => setView('report'), [])
 
   if (view === 'loading') return <Loading onCancel={home} />
-  if (view === 'stage' && saved) return <Stage lines={saved.report.roast} isSample={saved.isSample} onDone={finish} />
+  if (view === 'stage' && saved)
+    return <Stage lines={saved.report.roast} clips={clips} isSample={saved.isSample} onDone={finish} />
   if (view === 'report' && saved)
-    return <Report {...saved} onReplay={() => setView('stage')} onRestart={home} />
+    return <Report report={saved.report} isSample={saved.isSample} onReplay={() => setView('stage')} onRestart={home} />
   return <Landing initial={draft} problem={problem} onRoast={roast} onSample={sample} />
 }

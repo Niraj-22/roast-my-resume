@@ -76,12 +76,12 @@
   min-height: 3.4em;
   align-content: center;
   color: var(--color-accent);
-  font-size: clamp(1.9rem, 4.9vw, 4.4rem);
+  font-size: clamp(1.5rem, 1rem + 4vw, 4.4rem);
   animation: deliver 360ms var(--ease-stage) both;
 }
 
 .stage .joke[data-length='long'] {
-  font-size: clamp(1.6rem, 3.9vw, 3.5rem);
+  font-size: clamp(1.35rem, 0.95rem + 3vw, 3.5rem);
 }
 
 @keyframes deliver {
@@ -163,5 +163,23 @@
 
   .controls > :first-child:nth-last-child(odd) {
     grid-column: 1 / -1;
+  }
+}
+
+/* Short screens: the joke and the buttons matter more than the mic. */
+@media (max-width: 56rem) and (max-height: 40rem) {
+  .stage {
+    gap: var(--space-md);
+    padding-block: var(--space-md);
+  }
+
+  .mic {
+    display: none;
+  }
+}
+
+@media (max-width: 56rem) and (orientation: landscape) {
+  .controls {
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
   }
 }

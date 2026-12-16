@@ -22,4 +22,6 @@ export interface Report {
   fixes: Fix[]
   headline: string
   truncated?: boolean
+  /** One token per line for the AI voice. Null when today's has run out. */
+  voice?: string[] | null
 }

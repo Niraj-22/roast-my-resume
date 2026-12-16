@@ -37,7 +37,7 @@ test('upload, show, report', async () => {
   expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(demo.roast[0])
   await press('Next line')
   expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(demo.roast[1])
-  await press('Skip to the fixes')
+  await press('See fixes')
 
   expect(screen.getByText('71')).toBeTruthy()
   expect(screen.getByText('My own headline.')).toBeTruthy()
@@ -50,7 +50,7 @@ test('the sample works with the server down', async () => {
   render(<App />)
   await press('Watch a sample roast')
   await press('Play it without sound')
-  await press('Skip to the fixes')
+  await press('See fixes')
   expect(screen.getByText(/This is a sample/)).toBeTruthy()
   expect(fetch).not.toHaveBeenCalled()
 })

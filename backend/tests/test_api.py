@@ -1,11 +1,13 @@
 import uuid
 
+import psycopg
 import pytest
 from fastapi.testclient import TestClient
 
 from app.config import Settings, get_settings
+from app.limits import VOICED_PER_DAY, take_voice
 from app.llm import LLMBusy, LLMUnavailable
-from main import app, get_llm
+from main import app, get_llm, get_voice
 from tests.conftest import RESUME, make_pdf
 from tests.test_engine import FakeLLM, output
 
@@ -124,3 +126,68 @@ def test_database_outage_is_friendly(api, resume_pdf):
     response = upload(api, resume_pdf)
     assert response.status_code == 503
     assert response.json()["error"]["code"] == "unavailable"
+
+
+class FakeVoice:
+    def __init__(self, reply=b"mp3"):
+        self.reply, self.said = reply, []
+
+    def say(self, text: str) -> bytes:
+        self.said.append(text)
+        if isinstance(self.reply, Exception):
+            raise self.reply
+        return self.reply
+
+
+def use_voice(reply=b"mp3") -> FakeVoice:
+    voice = FakeVoice(reply)
+    app.dependency_overrides[get_voice] = lambda: voice
+    return voice
+
+
+def roast(api, pdf) -> dict:
+    use_llm(output())
+    return upload(api, pdf).json()
+
+
+def speak(api, body: dict, line=0, **changes):
+    data = {"text": body["roast"][line], "level": "spicy", "token": body["voice"][line]}
+    return api.post("/api/speech", json=data | changes)
+
+
+def test_speaks_a_line_we_wrote(api, resume_pdf):
+    voice = use_voice()
+    response = speak(api, roast(api, resume_pdf))
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "audio/mpeg"
+    assert response.content == b"mp3"
+    assert voice.said == ["[sarcastic] opener joke"]
+
+
+def test_refuses_to_say_anything_else(api, resume_pdf):
+    voice = use_voice()
+    response = speak(api, roast(api, resume_pdf), text="Buy my coin")
+    assert response.status_code == 403
+    assert voice.said == []
+
+
+def test_one_line_cannot_be_replayed_to_drain_the_quota(api, resume_pdf):
+    use_voice()
+    body = roast(api, resume_pdf)
+    assert [speak(api, body).status_code for _ in range(4)] == [200, 200, 429, 429]
+
+
+def test_when_the_daily_voice_runs_out_roasts_still_work(api, resume_pdf, db_url):
+    with psycopg.connect(db_url) as db:
+        for i in range(VOICED_PER_DAY):
+            assert take_voice(db, f"someone-{i}")
+    body = roast(api, resume_pdf)
+    assert body["voice"] is None
+    assert len(body["roast"]) == 5
+
+
+def test_voice_failure_is_reported_cleanly(api, resume_pdf):
+    use_voice(LLMBusy())
+    response = speak(api, roast(api, resume_pdf))
+    assert response.status_code == 503
+    assert response.json()["error"]["code"] == "voice_unavailable"

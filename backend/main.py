@@ -6,15 +6,17 @@ from uuid import UUID
 import psycopg
 from fastapi import Depends, FastAPI, File, Form, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, Response
+from pydantic import BaseModel
 
 from app.config import Settings, get_settings
 from app.db import Card, public_card, publish, save_roast
 from app.engine import RoastFailed, roast_resume
-from app.limits import LimitReached, refund, take, visitor_key
+from app.limits import LimitReached, refund, take, take_clip, take_voice, visitor_key
 from app.llm import LLM, GroqLLM, LLMBusy, LLMUnavailable
 from app.pdf import MAX_BYTES, ResumeError, extract_text
 from app.schemas import Level, Report
+from app.speech import GroqVoice, Voice, script, sign, speakable, verify
 
 logging.basicConfig(level=logging.WARNING, format="%(message)s")
 logging.getLogger("roast").setLevel(logging.INFO)
@@ -33,6 +35,9 @@ class ApiError(Exception):
 BUSY = (503, "busy", "The comedian is fully booked right now. Try again in a minute.")
 AI_DOWN = (503, "ai_unavailable", "The comedian isn't answering. Try again in a minute.")
 BAD_OUTPUT = (502, "bad_output", "The comedian lost their notes. Try again.")
+BAD_TOKEN = (403, "bad_token", "That line isn't one of ours.")
+CLIP_USED = (429, "clip_used", "That line has already been played.")
+NO_VOICE = (503, "voice_unavailable", "The comedian has lost their voice.")
 NOT_FOUND = (404, "not_found", "There's no shared roast at this link.")
 LIMITS = {
     "visitor": (429, "visitor_limit", "That's 5 roasts this hour. Come back in the next one."),
@@ -43,6 +48,7 @@ LIMITS = {
 class RoastResponse(Report):
     id: UUID
     truncated: bool
+    voice: list[str] | None  # one token per line, or None when the AI voice is used up
 
 
 def _error(status: int, code: str, message: str) -> JSONResponse:
@@ -79,6 +85,10 @@ def get_llm(settings: SettingsDep) -> LLM:
     if not settings.groq_api_key:
         log.error("GROQ_API_KEY is not set, so every roast will fail")
     return GroqLLM(settings.groq_api_key, settings.groq_model)
+
+
+def get_voice(settings: SettingsDep) -> Voice:
+    return GroqVoice(settings.groq_api_key, settings.tts_model, settings.tts_voice)
 
 
 def client_ip(request: Request) -> str:
@@ -123,7 +133,39 @@ def create_roast(
 
     with psycopg.connect(settings.database_url) as db:
         roast_id = save_roast(db, level, report.total, report.headline)
-    return RoastResponse(id=roast_id, truncated=resume.truncated, **report.model_dump())
+        voiced = speakable(report.roast, level) and take_voice(db, visitor)
+    tokens = [sign(line, level, settings.ip_hash_secret) for line in report.roast]
+    return RoastResponse(
+        id=roast_id,
+        truncated=resume.truncated,
+        voice=tokens if voiced else None,
+        **report.model_dump(),
+    )
+
+
+class SpeechRequest(BaseModel):
+    text: str
+    level: Level
+    token: str
+
+
+@app.post("/api/speech")
+def speak(
+    line: SpeechRequest, settings: SettingsDep, voice: Annotated[Voice, Depends(get_voice)]
+) -> Response:
+    if not verify(line.token, line.text, line.level, settings.ip_hash_secret):
+        raise ApiError(*BAD_TOKEN)
+    with psycopg.connect(settings.database_url) as db:
+        try:
+            take_clip(db, line.token)
+        except LimitReached as error:
+            raise ApiError(*CLIP_USED) from error
+    try:
+        clip = voice.say(script(line.text, line.level))
+    except (LLMBusy, LLMUnavailable) as error:
+        log.error("voice failed: %s", type(error.__cause__ or error).__name__)
+        raise ApiError(*NO_VOICE) from error
+    return Response(clip, media_type="audio/mpeg", headers={"Cache-Control": "private, no-store"})
 
 
 @app.post("/api/roast/{roast_id}/share")
