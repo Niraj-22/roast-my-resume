@@ -181,6 +181,12 @@ export function Landing({ initial, problem, onRoast, onSample }: Props) {
         <p className={styles.last}>Go on. It can’t be worse than the interview.</p>
         <Button label="Choose a resume" variant="primary" size="lg" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} />
         <p className={styles.small}>The jokes come from an AI. Check every rewrite before you send it to a real recruiter.</p>
+        <p className={styles.small}>
+          Built by{' '}
+          <a href="https://niraj-chordia.vercel.app/" target="_blank" rel="noopener noreferrer">
+            Niraj Chordia
+          </a>
+        </p>
       </footer>
     </div>
   )

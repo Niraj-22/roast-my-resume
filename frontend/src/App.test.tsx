@@ -10,7 +10,8 @@ vi.mock('./lib/resume', () => ({ drawResume: vi.fn(async () => Promise.reject(ne
 const REPORT = { ...demo, id: 'abc', total: 71, headline: 'My own headline.', truncated: true }
 const respond = (status: number, body: unknown) =>
   vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(body), { status })))
-const press = (name: string | RegExp) => userEvent.click(screen.getByRole('button', { name }))
+// Screens load on demand, so a button may take a moment to exist.
+const press = async (name: string | RegExp) => userEvent.click(await screen.findByRole('button', { name }))
 
 async function submit(container: HTMLElement) {
   const file = new File(['%PDF-'], 'me.pdf', { type: 'application/pdf' })
@@ -35,12 +36,12 @@ test('upload, show, report', async () => {
 
   await waitFor(() => screen.getByRole('button', { name: 'Start the show' }))
   await press('Play it without sound')
-  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(demo.roast[0])
+  expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe(demo.roast[0])
   await press('Next line')
-  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(demo.roast[1])
+  await waitFor(() => expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(demo.roast[1]))
   await press('See fixes')
 
-  expect(screen.getByText('71')).toBeTruthy()
+  expect(await screen.findByText('71')).toBeTruthy()
   expect(screen.getByText('My own headline.')).toBeTruthy()
   expect(screen.getByText(/only read the first 7,000/)).toBeTruthy()
   expect(document.activeElement?.tagName).toBe('H1')
@@ -52,7 +53,7 @@ test('the sample works with the server down', async () => {
   await press('Watch a sample roast')
   await press('Play it without sound')
   await press('See fixes')
-  expect(screen.getByText(/This is a sample/)).toBeTruthy()
+  expect(await screen.findByText(/This is a sample/)).toBeTruthy()
   expect(fetch).not.toHaveBeenCalled()
 })
 

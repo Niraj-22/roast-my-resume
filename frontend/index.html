@@ -3,13 +3,61 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="description" content="An AI comedian roasts your resume out loud, then shows you the fixes." />
+    <title>Roast My Resume | An AI comedian marks up your resume</title>
+    <meta
+      name="description"
+      content="Upload a PDF resume and an AI comedian roasts it out loud, underlining every line it mocks. Then get a score and honest rewrites. Free, and your resume is never stored."
+    />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="theme-color" content="#f7f9fc" />
-    <title>Roast My Resume</title>
+    <link rel="canonical" href="%SITE_URL%/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Roast My Resume" />
+    <meta property="og:title" content="Roast My Resume: an AI comedian marks up your resume" />
+    <meta
+      property="og:description"
+      content="Hear five jokes about your resume, each one underlining the line it mocks. Then fix every line it landed on."
+    />
+    <meta property="og:url" content="%SITE_URL%/" />
+    <meta property="og:image" content="%SITE_URL%/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A resume marked up in blue pencil, with handwritten jokes in the margin." />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Roast My Resume",
+        "url": "%SITE_URL%/",
+        "author": { "@type": "Person", "name": "Niraj Chordia", "url": "https://niraj-chordia.vercel.app/" },
+        "description": "An AI comedian roasts your PDF resume out loud, underlines the lines it mocks, then scores it and rewrites weak bullets without inventing facts.",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "featureList": [
+          "Roast read aloud at three heat levels",
+          "Jokes underline the exact line they are about",
+          "Score out of 100 with four parts",
+          "Rewrites that never add numbers or facts you did not give"
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <h1>Roast My Resume</h1>
+      <p>
+        Upload a PDF resume and an AI comedian roasts it out loud, then scores it and rewrites the weak lines. This
+        site needs JavaScript to run.
+      </p>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

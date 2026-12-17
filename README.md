@@ -90,6 +90,10 @@ cd backend && uv run python ../evals/run.py                    # the evaluation 
 
 Step by step, all on free tiers: [docs/deployment.md](docs/deployment.md). Design notes and decisions: [docs/design.md](docs/design.md).
 
+## Author
+
+Built by [Niraj Chordia](https://niraj-chordia.vercel.app/).
+
 ## Known limits
 
 - The AI voice allowance is small (about 6 roasts a day get it), by design of the free tier. After that, the browser's own voice reads the show.

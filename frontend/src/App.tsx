@@ -1,9 +1,21 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import demo from './demo.json'
 import { Landing } from './features/landing/Landing'
-import { Report } from './features/report/Report'
-import { Loading } from './features/stage/Loading'
-import { Stage } from './features/stage/Stage'
+
+// Only the landing page is needed to start. The other screens load on their first visit.
+const loadReport = () => import('./features/report/Report')
+const loadLoading = () => import('./features/stage/Loading')
+const loadStage = () => import('./features/stage/Stage')
+const Report = lazy(() => loadReport().then((m) => ({ default: m.Report })))
+const Loading = lazy(() => loadLoading().then((m) => ({ default: m.Loading })))
+const Stage = lazy(() => loadStage().then((m) => ({ default: m.Stage })))
+
+/** Fetch the other screens once the landing page is on screen and the browser has nothing better to do. */
+function warmUp() {
+  const go = () => [loadLoading, loadStage, loadReport].forEach((load) => void load())
+  if ('requestIdleCallback' in window) window.requestIdleCallback(go, { timeout: 4000 })
+  else setTimeout(go, 2500)
+}
 import { ApiError, roastResume } from './lib/api'
 import { roastClips, sampleClips } from './lib/clips'
 import type { Level, Report as ReportData } from './lib/types'
@@ -43,6 +55,12 @@ export default function App() {
   const request = useRef<AbortController>(null)
   const firstView = useRef(true)
 
+  // Fetch the other screens in the background, once, if this visit starts on the landing page.
+  useEffect(() => {
+    if (!saved) warmUp()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   // Announce each new screen by moving focus to its heading.
   useEffect(() => {
     if (firstView.current) {
@@ -50,7 +68,19 @@ export default function App() {
       return
     }
     window.scrollTo(0, 0)
-    document.querySelector('h1')?.focus()
+
+    // A screen may still be loading, so wait for its own heading, not the one being replaced.
+    const old = document.querySelector('h1')
+    const focusNew = () => {
+      const heading = document.querySelector('h1')
+      if (!heading || heading === old) return false
+      heading.focus()
+      return true
+    }
+    if (focusNew()) return
+    const watcher = new MutationObserver(() => focusNew() && watcher.disconnect())
+    watcher.observe(document.getElementById('root') ?? document.body, { childList: true, subtree: true })
+    return () => watcher.disconnect()
   }, [view])
 
   const home = useCallback(() => {
@@ -106,10 +136,14 @@ export default function App() {
   const pages = useResume(saved?.isSample ? 'sample' : (draft?.file ?? null))
   const finish = useCallback(() => setView('report'), [])
 
-  if (view === 'loading') return <Loading pages={pages} onCancel={home} />
-  if (view === 'stage' && saved)
-    return <Stage lines={saved.report.roast} clips={clips} pages={pages} isSample={saved.isSample} onDone={finish} onHome={home} />
-  if (view === 'report' && saved)
-    return <Report report={saved.report} pages={pages} isSample={saved.isSample} onReplay={() => setView('stage')} onRestart={home} />
+  const screen = (() => {
+    if (view === 'loading') return <Loading pages={pages} onCancel={home} />
+    if (view === 'stage' && saved)
+      return <Stage lines={saved.report.roast} clips={clips} pages={pages} isSample={saved.isSample} onDone={finish} onHome={home} />
+    if (view === 'report' && saved)
+      return <Report report={saved.report} pages={pages} isSample={saved.isSample} onReplay={() => setView('stage')} onRestart={home} />
+    return null
+  })()
+  if (screen) return <Suspense fallback={<div style={{ minHeight: '100svh' }} />}>{screen}</Suspense>
   return <Landing initial={draft} problem={problem} onRoast={roast} onSample={sample} />
 }

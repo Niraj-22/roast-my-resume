@@ -260,6 +260,18 @@ p.last {
   color: var(--on-pencil-dim);
 }
 
+.footer .small a {
+  color: var(--on-pencil);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.footer .small a:focus-visible {
+  outline: 2px solid var(--on-pencil);
+  outline-offset: 3px;
+}
+
 @media (max-width: 60rem) {
   .hero,
   .fixes {

@@ -40,7 +40,7 @@
       .score { display: grid; align-content: center; padding: var(--gutter); color: var(--on-pencil); background: var(--pencil); }
       .score strong { font-size: clamp(7rem, 19vw, 17rem); font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.06em; line-height: 0.8; }
       .score span { margin-top: 1.75rem; color: var(--on-pencil-dim); font-size: clamp(1.1rem, 1.6vw, 1.4rem); }
-      .side { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 2rem; padding: 1.5rem var(--gutter) 2.5rem; }
+      .side { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 2rem; padding: 1.5rem var(--gutter) 2.5rem; }
       .wordmark { justify-self: start; padding: 0.5rem 0; color: var(--pencil); font: 750 1.3rem/1.2 var(--hand); text-decoration: none; }
       .words { align-self: center; display: grid; gap: 1rem; }
       h1 { min-width: 0; color: var(--pencil); font: 600 clamp(1.7rem, 1rem + 2.8vw, 3.6rem)/1.18 var(--hand); overflow-wrap: break-word; text-wrap: balance; }
@@ -55,6 +55,8 @@
       @media (hover: hover) { .button:hover { background: var(--pencil-deep); } }
       .mic { position: absolute; right: 1rem; bottom: 1.5rem; width: min(17rem, 34%); }
       .mic svg { display: block; width: 100%; height: auto; }
+      .by { grid-column: 1 / -1; color: var(--dim); font-size: 0.9375rem; }
+      .by a { color: var(--pencil); font-weight: 600; }
       .alone { grid-template-columns: minmax(0, 1fr); }
       @media (max-width: 56rem) {
         main { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
@@ -85,6 +87,7 @@
           <a class="button" href="/">Roast my resume</a>
           {% if card %}<span>A comedian marks it up, then you fix it.</span>{% endif %}
         </div>
+        <p class="by">Built by <a href="https://niraj-chordia.vercel.app/" target="_blank" rel="noopener noreferrer">Niraj Chordia</a></p>
         <div class="mic" aria-hidden="true">{{ mic }}</div>
       </div>
     </main>
