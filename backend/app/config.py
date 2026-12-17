@@ -12,7 +12,12 @@ class Settings(BaseSettings):
     tts_voice: str = "troy"
     database_url: str = ""
     ip_hash_secret: str = ""
-    public_base_url: str = "http://localhost:5173"
+    # Believe x-real-ip and x-forwarded-proto. Only safe behind a proxy that overwrites them, as
+    # Vercel does: anywhere else a visitor could invent them and dodge the rate limit.
+    trust_proxy: bool = False
+    # Optional. Normally the address a visitor is using is enough. Set this, with no trailing slash,
+    # only if link previews show the wrong address.
+    public_base_url: str = ""
 
 
 @lru_cache

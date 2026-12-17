@@ -1,5 +1,4 @@
 import logging
-import os
 from typing import Annotated
 from uuid import UUID
 
@@ -16,7 +15,7 @@ from app.limits import LimitReached, refund, take, take_clip, take_voice, visito
 from app.llm import LLM, GroqLLM, LLMBusy, LLMUnavailable
 from app.pdf import MAX_BYTES, ResumeError, extract_text
 from app.schemas import Level, Report
-from app.share import preview_image, share_page
+from app.share import assets_present, preview_image, share_page
 from app.speech import GroqVoice, Voice, script, sign, speakable, verify
 
 logging.basicConfig(level=logging.WARNING, format="%(message)s")
@@ -92,16 +91,44 @@ def get_voice(settings: SettingsDep) -> Voice:
     return GroqVoice(settings.groq_api_key, settings.tts_model, settings.tts_voice)
 
 
-def client_ip(request: Request) -> str:
-    # Only Vercel's edge sets this header reliably. Anywhere else a visitor could forge it.
-    if os.environ.get("VERCEL") and (ip := request.headers.get("x-real-ip")):
+def client_ip(request: Request, settings: Settings) -> str:
+    if settings.trust_proxy and (ip := request.headers.get("x-real-ip")):
         return ip
     return request.client.host if request.client else "unknown"
+
+
+def base_url(request: Request, settings: Settings) -> str:
+    """The address this visitor is using, so link previews work on any domain."""
+    if settings.public_base_url:
+        return settings.public_base_url.rstrip("/")
+    scheme = request.url.scheme
+    if settings.trust_proxy:
+        scheme = request.headers.get("x-forwarded-proto", scheme)
+    return f"{scheme}://{request.url.netloc}"
 
 
 @app.get("/api/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.get("/api/ready")
+def ready(request: Request, settings: SettingsDep) -> JSONResponse:
+    """Whether a deployment is fully set up. Only ever answers yes or no, never a value."""
+    checks = {
+        "ai_key": bool(settings.groq_api_key),
+        "ip_secret": bool(settings.ip_hash_secret),
+        "visitor_ip": settings.trust_proxy and "x-real-ip" in request.headers,
+        "assets": assets_present(),
+        "database": False,
+    }
+    try:
+        with psycopg.connect(settings.database_url, connect_timeout=8) as db:
+            db.execute("select 1 from roasts, usage limit 1")  # connected, and the tables exist
+        checks["database"] = True
+    except psycopg.Error as error:
+        log.error("database not ready: %s", type(error).__name__)
+    return JSONResponse(checks, 200 if all(checks.values()) else 503)
 
 
 @app.post("/api/roast")
@@ -113,7 +140,7 @@ def create_roast(
     llm: Annotated[LLM, Depends(get_llm)],
 ) -> RoastResponse:
     resume = extract_text(file.file.read(MAX_BYTES + 1))
-    visitor = visitor_key(client_ip(request), settings.ip_hash_secret)
+    visitor = visitor_key(client_ip(request, settings), settings.ip_hash_secret)
 
     # Connections are short, so none is held open during the slow AI call.
     with psycopg.connect(settings.database_url) as db:
@@ -205,12 +232,12 @@ def get_preview_image(roast_id: UUID, settings: SettingsDep) -> Response:
 
 
 @app.get("/r/{roast_id}", response_class=HTMLResponse)
-def get_share_page(roast_id: str, settings: SettingsDep) -> HTMLResponse:
+def get_share_page(roast_id: str, request: Request, settings: SettingsDep) -> HTMLResponse:
     try:
         card = get_card(UUID(roast_id), settings)
     except (ValueError, ApiError):  # malformed, unknown or never shared: all just a dead link
         card = None
-    page = share_page(card, settings.public_base_url)
+    page = share_page(card, base_url(request, settings))
     if card is None:
         return HTMLResponse(page, 404, PAGE_HEADERS | {"Cache-Control": "no-store"})
     return HTMLResponse(page, 200, PAGE_HEADERS | CACHED)

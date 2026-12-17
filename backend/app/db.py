@@ -1,4 +1,8 @@
-"""Postgres access. Run `python -m app.db` to create the tables."""
+"""Postgres access.
+
+Run `python -m app.db` to create the tables, or `python -m app.db .env.production` to create them in
+the database named in that file.
+"""
 
 import sys
 import time
@@ -55,10 +59,13 @@ def migrate(database_url: str, wait_seconds: int = 0) -> None:
 
 
 if __name__ == "__main__":
-    from app.config import get_settings
+    from app.config import Settings
 
-    url = get_settings().database_url
+    env_file = sys.argv[1] if len(sys.argv) > 1 else ".env"
+    if not Path(env_file).exists():
+        sys.exit(f"There is no {env_file} in this folder")
+    url = Settings(_env_file=env_file).database_url
     if not url:
-        sys.exit("DATABASE_URL is missing from backend/.env")
+        sys.exit(f"DATABASE_URL is missing from {env_file}")
     migrate(url, wait_seconds=60)
     print("Database ready")

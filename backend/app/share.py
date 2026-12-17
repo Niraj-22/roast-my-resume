@@ -23,6 +23,21 @@ WIDTH, HEIGHT, SPLIT = 1200, 630, 430
 LEFT, TEXT_WIDTH, TEXT_HEIGHT = SPLIT + 64, 640, 390
 
 
+NEEDED = [
+    *(
+        ASSETS / name
+        for name in ("mic.svg", "albert-800.ttf", "albert-500.ttf", "shantell-600.ttf")
+    ),
+    HERE / "templates" / "share.html",
+    HERE.parent / "schema.sql",
+]
+
+
+def assets_present() -> bool:
+    """Whether the deployed bundle kept the files the share page and image are made from."""
+    return all(path.is_file() for path in NEEDED)
+
+
 def share_page(card: Card | None, base_url: str) -> str:
     description = f"This resume scored {card.score} out of 100. See how yours does." if card else ""
     mic = Markup((ASSETS / "mic.svg").read_text("utf-8"))  # our own file, not user input

@@ -5,6 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.config import Settings, get_settings
+from app.db import publish, save_roast
 from app.limits import VOICED_PER_DAY, take_voice
 from app.llm import LLMBusy, LLMUnavailable
 from main import app, get_llm, get_voice
@@ -213,3 +214,71 @@ def test_dead_share_link_is_a_page_not_json(api, bad_id):
     assert page.status_code == 404
     assert page.headers["content-type"].startswith("text/html")
     assert 'href="/"' in page.text
+
+
+def configure(db_url, **changes):
+    values = {"database_url": db_url, "ip_hash_secret": "test", "groq_api_key": "k"} | changes
+    app.dependency_overrides[get_settings] = lambda: Settings(_env_file=None, **values)
+
+
+def test_ready_when_everything_is_connected(api, db_url):
+    configure(db_url, trust_proxy=True)
+    response = api.get("/api/ready", headers={"x-real-ip": "203.0.113.9"})
+    assert response.status_code == 200
+    assert all(response.json().values())
+
+
+def test_ready_says_what_is_missing_without_revealing_anything(api):
+    configure("postgresql://u:hunter2@127.0.0.1:1/x?connect_timeout=1", groq_api_key="")
+    response = api.get("/api/ready")
+    assert response.status_code == 503
+    assert response.json() == {
+        "ai_key": False,
+        "ip_secret": True,
+        "visitor_ip": False,
+        "assets": True,
+        "database": False,
+    }
+    assert "hunter2" not in response.text
+
+
+def test_visitors_are_told_apart_only_by_a_trusted_header(api, db_url, resume_pdf):
+    def roast_as(ip):
+        use_llm(output())
+        files = {"file": ("r.pdf", resume_pdf, "application/pdf")}
+        return api.post(
+            "/api/roast", files=files, data={"level": "mild"}, headers={"x-real-ip": ip}
+        ).status_code
+
+    configure(db_url, trust_proxy=False)
+    assert [roast_as(f"203.0.113.{i}") for i in range(6)] == [200] * 5 + [429]
+    configure(db_url, trust_proxy=True)
+    assert roast_as("203.0.113.99") == 200
+
+
+def test_share_links_use_the_address_the_visitor_is_on(api, db_url):
+    configure(db_url, trust_proxy=True)
+    with psycopg.connect(db_url) as db:
+        roast_id = save_roast(db, "mild", 50, "A joke.")
+        publish(db, roast_id)
+    page = api.get(
+        f"/r/{roast_id}", headers={"host": "roast.example", "x-forwarded-proto": "https"}
+    )
+    assert f'content="https://roast.example/api/og/{roast_id}.png"' in page.text
+
+
+def test_a_set_public_address_wins_over_whatever_the_proxy_reports(api, db_url):
+    configure(db_url, trust_proxy=True, public_base_url="https://roast.example/")
+    with psycopg.connect(db_url) as db:
+        roast_id = save_roast(db, "mild", 50, "A joke.")
+        publish(db, roast_id)
+    page = api.get(f"/r/{roast_id}", headers={"host": "internal.invalid"})
+    assert f'content="https://roast.example/api/og/{roast_id}.png"' in page.text
+
+
+def test_ready_checks_the_files_the_share_page_needs(api, db_url, monkeypatch):
+    configure(db_url, trust_proxy=True)
+    monkeypatch.setattr("main.assets_present", lambda: False)
+    response = api.get("/api/ready", headers={"x-real-ip": "203.0.113.9"})
+    assert response.status_code == 503
+    assert response.json()["assets"] is False
