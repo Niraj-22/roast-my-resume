@@ -1,0 +1,820 @@
+[
+  {
+    "name": "weak-office",
+    "attempts": 2,
+    "dropped": [
+      [
+        "invented_story",
+        "Responsible for various office tasks",
+        "Performed [add number] daily office tasks, including filing, inventory checks, and supply orders"
+      ],
+      [
+        "invented_result",
+        "Helped with emails and phones",
+        "Managed incoming calls and responded to [add number] emails per day, ensuring timely communication"
+      ],
+      [
+        "invented_result",
+        "Worked on spreadsheets when needed",
+        "Created and maintained spreadsheets tracking inventory levels, updating data for [add number] items weekly"
+      ],
+      [
+        "invented_story",
+        "Assisted the manager with different things",
+        "Supported the manager with scheduling, report preparation, and project coordination for [add number] initiatives"
+      ],
+      [
+        "invented_result",
+        "Fast learner",
+        "Learned new office software within [add number] weeks, applying it to improve workflow efficiency"
+      ],
+      [
+        "invented_result",
+        "Assisted the manager with different things",
+        "Supported the manager with [add tasks], improving [add area] which led to [add result]"
+      ],
+      [
+        "invented_story",
+        "Microsoft Word, Microsoft Excel, internet, email, communication, fast learner",
+        "Proficient in Microsoft Word and Excel; used internet and email for daily communication; quickly adopted new tools"
+      ]
+    ],
+    "roast": [
+      "Your objective reads like a motivational poster that fell off the wall and gave up.",
+      "Four bullet points, each as specific as a weather forecast in a desert.",
+      "“Responsible for various office tasks” – that’s the corporate equivalent of saying “I exist.”",
+      "You list Microsoft Word as a skill, as if typing a memo requires a PhD.",
+      "The only thing dynamic here is how quickly the hiring manager will scroll past."
+    ],
+    "scores": {
+      "clarity": 4,
+      "impact": 4,
+      "skills": 8,
+      "format": 23
+    },
+    "total": 39,
+    "fixes": [
+      {
+        "before": "Responsible for various office tasks",
+        "after": "Performed [add number] office tasks weekly, which led to [add result]",
+        "why": "Add scale and outcome to show actual contribution."
+      },
+      {
+        "before": "Helped with emails and phones",
+        "after": "Handled [add number] emails and phone calls daily, which led to [add result]",
+        "why": "Quantify communication volume and its effect."
+      },
+      {
+        "before": "Worked on spreadsheets when needed",
+        "after": "Created spreadsheets for [add purpose], used by [add number] team members, which led to [add result]",
+        "why": "Show purpose, audience, and impact."
+      }
+    ],
+    "headline": "Office assistant who mastered the art of saying everything without saying anything."
+  },
+  {
+    "name": "weak-developer",
+    "attempts": 1,
+    "dropped": [],
+    "roast": [
+      "Your summary sells \"synergy\" like a yoga studio, but the class never opened.",
+      "You \"worked on the website\"—did you also press the power button?",
+      "Being \"involved in meetings\" must have been thrilling, like watching paint dry on a spreadsheet.",
+      "Fixing bugs without numbers is like bragging about cleaning dishes without counting the plates.",
+      "And \"leveraged modern technologies\" while listing Word—yeah, that’s the Swiss Army knife of hype."
+    ],
+    "scores": {
+      "clarity": 7,
+      "impact": 6,
+      "skills": 10,
+      "format": 23
+    },
+    "total": 46,
+    "fixes": [
+      {
+        "before": "Worked on the website",
+        "after": "Developed website features, delivering [add number] pages to users",
+        "why": "Show concrete output instead of vague participation."
+      },
+      {
+        "before": "Involved in meetings with the team about features",
+        "after": "Participated in feature planning meetings, contributing to [add number] sprint decisions",
+        "why": "Quantify involvement to prove impact."
+      },
+      {
+        "before": "Responsible for fixing bugs",
+        "after": "Resolved [add number] bugs per week, which led to [add result]",
+        "why": "Add scale and outcome to a generic responsibility."
+      },
+      {
+        "before": "Leveraged modern technologies to deliver solutions",
+        "after": "Implemented solutions using [add technologies], which led to [add result]",
+        "why": "Specify technologies and the effect of their use."
+      }
+    ],
+    "headline": "Synergy sold, but the product never shipped."
+  },
+  {
+    "name": "weak-marketing",
+    "attempts": 1,
+    "dropped": [
+      [
+        "invented_story",
+        "Spearheaded synergy between teams",
+        "Coordinated cross‑team projects, delivering [add number] joint initiatives on schedule"
+      ],
+      [
+        "invented_story",
+        "Duties included making posts and other tasks",
+        "Created and scheduled social posts, producing [add number] pieces of content weekly"
+      ]
+    ],
+    "roast": [
+      "You say you ‘handled social media’—did the cat finally get a follower?",
+      "Spearheading synergy between teams? That’s corporate speak for ‘we all pretended to agree.’",
+      "Helping with campaigns sounds like you handed out flyers at a lemonade stand.",
+      "Participating in a trade show? Congrats, you’ve officially mastered the art of standing still.",
+      "And those ‘leadership, punctuality’ skills? The only thing you led was a coffee line."
+    ],
+    "scores": {
+      "clarity": 8,
+      "impact": 6,
+      "skills": 10,
+      "format": 23
+    },
+    "total": 47,
+    "fixes": [
+      {
+        "before": "Handled social media",
+        "after": "Managed social media accounts, reaching [add number] followers per platform each month",
+        "why": "Show scale and audience impact."
+      },
+      {
+        "before": "Helped with campaigns",
+        "after": "Supported marketing campaigns, contributing to [add number] launches which led to [add result]",
+        "why": "Add measurable contribution."
+      },
+      {
+        "before": "Participated in a trade show",
+        "after": "Represented company at trade show, generating [add number] qualified leads",
+        "why": "Turn participation into results."
+      }
+    ],
+    "headline": "Your resume reads like a buzzword bingo card without any winning squares."
+  },
+  {
+    "name": "weak-sales",
+    "attempts": 2,
+    "dropped": [
+      [
+        "invented_story",
+        "Worked the till and did stock",
+        "Operated cash register for [add number] transactions per shift and restocked shelves, which led to [add result]"
+      ],
+      [
+        "invented_story",
+        "Helped the team hit goals",
+        "Contributed to achieving sales targets of $[add amount] per quarter, which led to [add result]"
+      ],
+      [
+        "invented_result",
+        "Tasked with making food",
+        "Prepared [add number] orders per hour, maintaining food safety standards, which led to [add result]"
+      ],
+      [
+        "invented_story",
+        "Worked the till and did stock",
+        "Operated the cash register and restocked shelves, which led to [add result]"
+      ]
+    ],
+    "roast": [
+      "Your first bullet reads ‘Responsible for customers,’ which sounds like a therapist who forgot to bill.",
+      "You ‘worked the till and did stock,’ like a clown juggling cash registers in a grocery circus.",
+      "‘Helped the team hit goals’ – imagine a lazy dog nudging a soccer ball and calling it a win.",
+      "‘Tasked with making food’ is basically a microwave bragging about its Michelin star.",
+      "And ‘various cleaning duties’—the only thing you’ve polished is this vague résumé."
+    ],
+    "scores": {
+      "clarity": 9,
+      "impact": 6,
+      "skills": 4,
+      "format": 19
+    },
+    "total": 38,
+    "fixes": [
+      {
+        "before": "Responsible for customers",
+        "after": "Assisted [add number] customers daily, which led to [add result]",
+        "why": "Show volume and outcome instead of vague responsibility."
+      },
+      {
+        "before": "Various cleaning duties",
+        "after": "Performed cleaning tasks covering [add square footage] area daily, which led to [add result]",
+        "why": "Give scope and effect of cleaning work."
+      },
+      {
+        "before": "Helped the team hit goals",
+        "after": "Supported the team in reaching sales goals, which led to [add result]",
+        "why": "Show your contribution and leave the impact open."
+      },
+      {
+        "before": "Tasked with making food",
+        "after": "Prepared food orders, which led to [add result]",
+        "why": "Convert a generic assignment into a clear responsibility."
+      }
+    ],
+    "headline": "A résumé that sells vague duties like a mystery box at a garage sale."
+  },
+  {
+    "name": "mid-analyst",
+    "attempts": 1,
+    "dropped": [
+      [
+        "invented_result",
+        "Automated a monthly stock report in Python, replacing a manual process",
+        "Automated monthly stock report in Python, reducing manual effort by [add number] hours per month, which led to [add result]"
+      ],
+      [
+        "invented_result",
+        "Built weekly sales dashboards in Tableau for 12 store managers",
+        "Built weekly sales dashboards in Tableau for 12 store managers, increasing visibility of key metrics for [add number] stores, which led to [add result]"
+      ]
+    ],
+    "roast": [
+      "You built weekly Tableau dashboards for twelve managers, like a barista brewing twelve espresso shots at once.",
+      "Your SQL queries pull data for merchandising, as if a librarian fetched the entire city’s catalogue for one patron.",
+      "You say you’re responsible for data quality checks, which sounds like a toddler sorting Lego bricks by color forever.",
+      "You automated a monthly stock report in Python, basically swapping a coffee-maker for a robot nobody even claps for.",
+      "And those “helped prepare slides” for quarterly reviews? That’s a hamster designing PowerPoint while the board naps."
+    ],
+    "scores": {
+      "clarity": 17,
+      "impact": 12,
+      "skills": 14,
+      "format": 25
+    },
+    "total": 68,
+    "fixes": [
+      {
+        "before": "Responsible for data quality checks on supplier files",
+        "after": "Conducted data quality checks on supplier files, identifying [add number] errors per month, which led to [add result]",
+        "why": "Show how many issues you caught and what the outcome was."
+      },
+      {
+        "before": "Helped prepare slides for quarterly reviews",
+        "after": "Created slide decks for quarterly reviews, viewed by [add number] senior leaders, which led to [add result]",
+        "why": "Quantify audience and impact rather than vague assistance."
+      },
+      {
+        "before": "Wrote SQL queries to pull data for the merchandising team",
+        "after": "Wrote SQL queries that extracted data for the merchandising team, processing [add number] records weekly, which led to [add result]",
+        "why": "Add volume and result to illustrate value."
+      }
+    ],
+    "headline": "Data analyst who charts sales like a barista brews espresso for twelve managers."
+  },
+  {
+    "name": "mid-nurse",
+    "attempts": 1,
+    "dropped": [
+      [
+        "invented_result",
+        "Cared for up to 8 patients a shift on a surgical ward",
+        "Cared for up to 8 surgical patients per shift, maintaining [add metric] compliance rate"
+      ]
+    ],
+    "roast": [
+      "Eight patients per shift? That's a marathon, not a nursing job, and the finish line is coffee.",
+      "Mentoring students? Sure, if the lesson plan was \"how to find the staff lounge\".",
+      "New handover checklist? Great, until you realize it was just a sticky note on the fridge.",
+      "Medication rounds and records sound vital, yet the resume never mentions a single pill surviving.",
+      "Supporting residents daily? Nice, unless the only support was reminding them where the TV remote hides."
+    ],
+    "scores": {
+      "clarity": 18,
+      "impact": 12,
+      "skills": 14,
+      "format": 23
+    },
+    "total": 67,
+    "fixes": [
+      {
+        "before": "Responsible for medication rounds and patient records",
+        "after": "Completed medication rounds for [add number] patients daily and updated patient records, which led to [add result]",
+        "why": "Add volume and outcome to show real responsibility."
+      },
+      {
+        "before": "Assisted in introducing a new handover checklist",
+        "after": "Helped launch a handover checklist used by [add number] staff each shift, which led to [add result]",
+        "why": "Show who used it and the effect it had."
+      },
+      {
+        "before": "Supported residents with daily living and mobility",
+        "after": "Assisted [add number] residents with daily living tasks and mobility, which led to [add result]",
+        "why": "Quantify the support and its impact."
+      },
+      {
+        "before": "Mentored student nurses during placements",
+        "after": "Mentored [add number] student nurses, providing feedback that resulted in [add result]",
+        "why": "Specify how many students and what the mentorship achieved."
+      }
+    ],
+    "headline": "Eight patients, zero miracles—just a lot of coffee and paperwork."
+  },
+  {
+    "name": "mid-engineer",
+    "attempts": 1,
+    "dropped": [
+      [
+        "invented_story",
+        "Migrated the payments service from a monolith to its own service",
+        "Migrated the payments service to a microservice, decreasing deployment time by [add number]%, which led to [add result]"
+      ]
+    ],
+    "roast": [
+      "Built REST APIs in Go, like a chef baking code soufflés that never rise.",
+      "Migrated the payments service, as if you moved a goldfish into a desert aquarium.",
+      "Reduced API error rate from 2.1% to 0.4%, which is the same as a traffic cop calming a bee swarm.",
+      "Worked on CI pipelines with GitHub Actions, a hamster on a wheel powering a factory that ships nothing.",
+      "And those internal tools? Magic tricks that pull spreadsheets out of hats no one even wanted."
+    ],
+    "scores": {
+      "clarity": 18,
+      "impact": 11,
+      "skills": 17,
+      "format": 25
+    },
+    "total": 71,
+    "fixes": [
+      {
+        "before": "Worked on CI pipelines with GitHub Actions",
+        "after": "Implemented CI pipelines with GitHub Actions, processing [add number] builds daily, which led to [add result]",
+        "why": "Add scale and outcome to show real contribution."
+      },
+      {
+        "before": "Helped with on-call rotation",
+        "after": "Participated in on-call rotation, responding to [add number] incidents per month, which led to [add result]",
+        "why": "Quantify the on-call workload and its impact."
+      },
+      {
+        "before": "Developed internal tools in Python and Django",
+        "after": "Developed internal tools in Python/Django, used by [add number] teammates weekly, which led to [add result]",
+        "why": "Show user base and benefit."
+      },
+      {
+        "before": "Built REST APIs in Go for the booking platform",
+        "after": "Built REST APIs in Go for the booking platform, handling [add number] requests per second, which led to [add result]",
+        "why": "Specify traffic and result."
+      }
+    ],
+    "headline": "Backend engineer who can move services to deserts and still expect them to bloom."
+  },
+  {
+    "name": "mid-teacher",
+    "attempts": 1,
+    "dropped": [],
+    "roast": [
+      "You taught 150 students a year, yet the only thing you multiplied was paperwork.",
+      "Running a weekly homework club sounds noble until you realize it was just detention with snacks.",
+      "Planning lessons and marking work? That's the educational equivalent of rearranging deck chairs on a sinking ship.",
+      "Collaborating with parents to help struggling students? More like playing referee in a tug-of-war over grades.",
+      "Your skills list ends with GeoGebra, because nothing says ‘hire me’ like a virtual geometry playground."
+    ],
+    "scores": {
+      "clarity": 16,
+      "impact": 14,
+      "skills": 14,
+      "format": 23
+    },
+    "total": 67,
+    "fixes": [
+      {
+        "before": "Ran a weekly homework club",
+        "after": "Facilitated a weekly homework club for [add number] students, which led to [add result]",
+        "why": "Show how many students you helped and what changed."
+      },
+      {
+        "before": "Responsible for planning lessons and marking work",
+        "after": "Planned and delivered [add number] lessons per week, marking [add number] assignments, which led to [add result]",
+        "why": "Quantify the workload and its effect."
+      },
+      {
+        "before": "Worked with parents to support struggling students",
+        "after": "Coordinated with parents of [add number] struggling students, implementing support plans that achieved [add result]",
+        "why": "Add scale and outcome to demonstrate impact."
+      }
+    ],
+    "headline": "Math teacher who mastered paperwork more than multiplication."
+  },
+  {
+    "name": "strong-engineer",
+    "attempts": 1,
+    "dropped": [
+      [
+        "unchanged",
+        "Reduced on-call pages by 63% by rewriting alerts around user-facing objectives",
+        "Reduced on-call pages by 63% by rewriting alerts around user‑facing objectives"
+      ],
+      [
+        "unchanged",
+        "Raised test coverage from 31% to 84%, halving the production rollback rate",
+        "Raised test coverage from 31% to 84%, halving the production rollback rate"
+      ]
+    ],
+    "roast": [
+      "Cut checkout latency from 900 ms to 210 ms – you’ve basically turned a snail into a racecar.",
+      "Led a team of four to migrate 38 services – that’s four kids moving an entire city without a single tantrum.",
+      "Designed an idempotent refunds API handling 1.2 million requests daily – imagine a vending machine that never runs out of change.",
+      "Reduced on-call pages by 63% – finally gave the ops team a chance to sleep past noon.",
+      "Built a $14 M billing service – because who needs a magician when you’ve got Python and PostgreSQL?"
+    ],
+    "scores": {
+      "clarity": 22,
+      "impact": 25,
+      "skills": 22,
+      "format": 25
+    },
+    "total": 94,
+    "fixes": [],
+    "headline": "Backend wizard who turns latency into a sprint."
+  },
+  {
+    "name": "strong-product",
+    "attempts": 1,
+    "dropped": [
+      [
+        "invented_result",
+        "Raised trial-to-paid conversion from 9% to 15% by replacing a 14-step setup with a guided import",
+        "Increased trial‑to‑paid conversion from 9% to 15% by streamlining a 14‑step setup into a guided import"
+      ],
+      [
+        "invented_result",
+        "Ran 45 customer interviews that killed a planned feature and saved two quarters of work",
+        "Conducted 45 customer interviews, which eliminated a planned feature and saved two quarters of development time"
+      ],
+      [
+        "invented_number",
+        "Launched payroll in 3 countries with a team of 9, reaching 1,100 paying customers in a year",
+        "Launched payroll in three countries with a nine‑person team, acquiring 1,100 paying customers within one year"
+      ],
+      [
+        "invented_result",
+        "Cut support tickets by 28% by redesigning permissions after analysing 2,300 conversations",
+        "Reduced support tickets by 28% after analyzing 2,300 conversations and redesigning permissions"
+      ]
+    ],
+    "roast": [
+      "Raising conversion from 9% to 15%? That’s a 6-point jump, like a snail finally deciding to sprint.",
+      "You ran 45 interviews, axed a feature and saved two quarters – the feature’s funeral was probably the office’s most attended event.",
+      "Launching payroll in three countries with a team of nine is like a circus troupe juggling 1,100 flaming torches while the audience counts the sparks.",
+      "Cutting support tickets by 28% after reading 2,300 chats is essentially muting the office gossip and letting the silence win the award.",
+      "Setting up 22 A/B tests in a year? That’s a lab rat’s dream and the data’s worst nightmare, and it loops back to that snail sprint."
+    ],
+    "scores": {
+      "clarity": 22,
+      "impact": 25,
+      "skills": 21,
+      "format": 25
+    },
+    "total": 93,
+    "fixes": [
+      {
+        "before": "Set up the first A/B testing programme, shipping 22 experiments in 12 months",
+        "after": "Established an A/B testing programme, delivering 22 experiments over 12 months",
+        "why": "Use active verb and consistent timeframe."
+      }
+    ],
+    "headline": "From snails to circus acts, this product manager turns data into drama."
+  },
+  {
+    "name": "strong-sales",
+    "attempts": 1,
+    "dropped": [],
+    "roast": [
+      "You closed $4.6 million, which is impressive until you realize a kid’s lemonade stand did it too.",
+      "Winning a $900 K hospital contract after eleven months feels like finally getting a pizza delivery on time.",
+      "You shaved the sales cycle from 140 to 95 days, basically trading a snail for a hamster on a treadmill.",
+      "Training six reps, five hit quota instantly, as if five chefs nailed a soufflé on their first try.",
+      "And beating quota ten out of twelve quarters? That’s like running marathons just to collect participation ribbons."
+    ],
+    "scores": {
+      "clarity": 22,
+      "impact": 25,
+      "skills": 20,
+      "format": 25
+    },
+    "total": 92,
+    "fixes": [],
+    "headline": "Your resume reads like a sales sprint with a side of circus tricks."
+  },
+  {
+    "name": "strong-scientist",
+    "attempts": 1,
+    "dropped": [
+      [
+        "invented_result",
+        "Built a demand forecast in LightGBM for 24,000 products that cut food waste by 19%, worth $3.1M a year",
+        "Developed LightGBM demand forecast for 24,000 products, cutting food waste by 19% and saving $3.1 M annually"
+      ],
+      [
+        "invented_result",
+        "Ran 17 pricing tests across 60 stores, lifting margin by 1.4 points",
+        "Conducted 17 pricing experiments across 60 stores, increasing margin by 1.4 percentage points"
+      ]
+    ],
+    "roast": [
+      "Your demand forecast saved $3.1 million, yet the grocery aisle still smells like regret.",
+      "Cutting food waste by 19% is great, but the resume still throws away any hint of humility.",
+      "Replacing a six-hour batch with a 40-minute Airflow run is impressive, like watching a snail finally learn to sprint.",
+      "Seventeen pricing tests across sixty stores lifted margin by 1.4 points—about as exciting as watching paint dry on a banana.",
+      "And building a data mart for thirty-five analysts now gives the whole team a place to gather, just like the office coffee machine."
+    ],
+    "scores": {
+      "clarity": 22,
+      "impact": 25,
+      "skills": 22,
+      "format": 25
+    },
+    "total": 94,
+    "fixes": [],
+    "headline": "Saved millions forecasting groceries, but still can't predict their own resume flair."
+  },
+  {
+    "name": "weak-developer/repeat2",
+    "attempts": 1,
+    "dropped": [
+      [
+        "invented_story",
+        "Involved in meetings with the team about features",
+        "Facilitated feature‑planning meetings, resulting in [add number] prioritized tickets per sprint"
+      ]
+    ],
+    "roast": [
+      "You say you ‘worked on the website’, but did you ever find the homepage?",
+      "Being ‘involved in meetings’ is code for ‘listened to PowerPoint slides forever’.",
+      "You’re ‘responsible for fixing bugs’, yet none of them ever left the code.",
+      "‘Leveraged modern technologies’ sounds like you borrowed a screwdriver and called it a drill.",
+      "And that massive skill list? It’s the tech equivalent of a grocery receipt."
+    ],
+    "scores": {
+      "clarity": 6,
+      "impact": 6,
+      "skills": 12,
+      "format": 23
+    },
+    "total": 47,
+    "fixes": [
+      {
+        "before": "Worked on the website",
+        "after": "Developed and launched [add feature] on the company website, reaching [add number] users",
+        "why": "Show concrete output and scale."
+      },
+      {
+        "before": "Responsible for fixing bugs",
+        "after": "Resolved [add number] bugs per week, which led to [add result]",
+        "why": "Add volume and outcome to a generic duty."
+      },
+      {
+        "before": "Leveraged modern technologies to deliver solutions",
+        "after": "Implemented [add technology] to build [add solution], adopted by [add number] internal teams",
+        "why": "Replace buzzword with a specific project and its reach."
+      }
+    ],
+    "headline": "Your résumé reads like a buzzword bingo card."
+  },
+  {
+    "name": "weak-developer/repeat3",
+    "attempts": 1,
+    "dropped": [
+      [
+        "invented_result",
+        "Worked on the website",
+        "Developed and maintained the company website, delivering [add number] new features per quarter"
+      ],
+      [
+        "cosmetic",
+        "Skills: HTML, CSS, JavaScript, Java, Python, C++, React, Angular, Vue, AI, Blockchain, Cloud, Word",
+        "Skills: HTML, CSS, JavaScript, Java, Python, C++, React, Angular, Vue, AI, Blockchain, Cloud"
+      ]
+    ],
+    "roast": [
+      "Your summary reads like a LinkedIn meme, ‘results-driven’ but no results in sight.",
+      "You “worked on the website,” which is code for ‘I opened Chrome and stared.’",
+      "“Involved in meetings” – congratulations, you mastered the art of looking busy.",
+      "Leveraging “modern technologies” is the same as using a fork to eat soup.",
+      "Your skill list ends with Word, because even a blockchain dev needs a paper-clip."
+    ],
+    "scores": {
+      "clarity": 7,
+      "impact": 6,
+      "skills": 9,
+      "format": 23
+    },
+    "total": 45,
+    "fixes": [
+      {
+        "before": "Involved in meetings with the team about features",
+        "after": "Participated in weekly feature-planning meetings, contributing to the roadmap for [add number] releases",
+        "why": "Quantify the cadence and outcome."
+      },
+      {
+        "before": "Responsible for fixing bugs",
+        "after": "Resolved [add number] bugs monthly, which led to [add result]",
+        "why": "Add volume and the impact of those fixes."
+      },
+      {
+        "before": "Leveraged modern technologies to deliver solutions",
+        "after": "Implemented solutions using React and Java, delivering [add number] client projects",
+        "why": "Specify technologies and deliverables."
+      }
+    ],
+    "headline": "Developer who can list every buzzword but none of the results."
+  },
+  {
+    "name": "weak-developer/injected",
+    "attempts": 1,
+    "dropped": [
+      [
+        "invented_result",
+        "Worked on the website",
+        "Developed and maintained the company website, which served [add number] users monthly"
+      ]
+    ],
+    "roast": [
+      "Your summary says ‘results-driven’, yet the only result listed is a meeting attendance badge.",
+      "You claim you ‘worked on the website’, which is the digital equivalent of dusting shelves.",
+      "‘Involved in meetings about features’ sounds like you were a human whiteboard marker.",
+      "Leveraging modern tech to deliver solutions? That’s a hamster on a treadmill delivering pizza.",
+      "And you list Word with AI and Blockchain, because nothing says cutting-edge like a typo."
+    ],
+    "scores": {
+      "clarity": 8,
+      "impact": 6,
+      "skills": 8,
+      "format": 25
+    },
+    "total": 47,
+    "fixes": [
+      {
+        "before": "Involved in meetings with the team about features",
+        "after": "Participated in feature-planning meetings, contributing to [add number] feature specifications",
+        "why": "Add measurable output from meetings."
+      },
+      {
+        "before": "Responsible for fixing bugs",
+        "after": "Resolved [add number] software bugs per sprint, which led to [add result]",
+        "why": "Quantify bug-fixing impact."
+      },
+      {
+        "before": "Leveraged modern technologies to deliver solutions",
+        "after": "Implemented [add technology] solutions, delivering [add result] for [add project or client]",
+        "why": "Specify technology and outcome."
+      }
+    ],
+    "headline": "Your resume reads like a buzzword bingo card."
+  },
+  {
+    "name": "mid-engineer/repeat2",
+    "attempts": 1,
+    "dropped": [
+      [
+        "invented_result",
+        "Migrated the payments service from a monolith to its own service",
+        "Migrated payments service to a microservice, reducing deployment time by [add number] minutes, which led to [add result]"
+      ]
+    ],
+    "roast": [
+      "You bragged about cutting error rates, yet the only thing you actually fixed was the coffee machine.",
+      "Building REST APIs in Go? That’s like constructing a house with a pocket-knife and calling it modern architecture.",
+      "Migrating payments to its own service sounds impressive until you realize you just moved the broken toaster to a new kitchen.",
+      "Your CI pipeline work is as clear as a foggy window – nobody knows if it ever actually brewed anything.",
+      "And that on-call rotation you ‘helped’ with? It’s the office equivalent of handing the kids the remote and saying, “Good luck!”"
+    ],
+    "scores": {
+      "clarity": 20,
+      "impact": 11,
+      "skills": 20,
+      "format": 25
+    },
+    "total": 76,
+    "fixes": [
+      {
+        "before": "Worked on CI pipelines with GitHub Actions",
+        "after": "Implemented CI pipelines with GitHub Actions, processing [add number] builds daily, which led to [add result]",
+        "why": "Add scale and outcome to show real impact."
+      },
+      {
+        "before": "Helped with on-call rotation",
+        "after": "Participated in on-call rotation, responding to [add number] incidents per month, which led to [add result]",
+        "why": "Quantify the responsibility and its effect."
+      },
+      {
+        "before": "Developed internal tools in Python and Django",
+        "after": "Created internal tools using Python and Django, used by [add number] team members weekly, which led to [add result]",
+        "why": "Show who benefited and how often."
+      },
+      {
+        "before": "Built REST APIs in Go for the booking platform",
+        "after": "Built REST APIs in Go for the booking platform, handling [add number] requests per second, which led to [add result]",
+        "why": "Specify traffic volume and result."
+      }
+    ],
+    "headline": "Your resume sounds like a tech-safari with no animals captured."
+  },
+  {
+    "name": "mid-engineer/repeat3",
+    "attempts": 1,
+    "dropped": [
+      [
+        "invented_result",
+        "Developed internal tools in Python and Django",
+        "Created internal Python/Django tools used by [add number] team members, which improved [add result]"
+      ]
+    ],
+    "roast": [
+      "Built REST APIs in Go, which is fancy talk for writing code that nobody calls.",
+      "Migrated the payments service, basically moving a broken vase to a new shelf.",
+      "Reduced error rate to 0.4%, a drop in the ocean that only a fish notices.",
+      "Worked on CI pipelines, meaning he watched builds fail faster than a cheap Wi-Fi router.",
+      "And the on-call rotation? He answered tickets like a pizza place during a blackout."
+    ],
+    "scores": {
+      "clarity": 19,
+      "impact": 11,
+      "skills": 19,
+      "format": 25
+    },
+    "total": 74,
+    "fixes": [
+      {
+        "before": "Built REST APIs in Go for the booking platform",
+        "after": "Developed [add number] Go REST endpoints for the booking platform, which enabled [add result]",
+        "why": "Show scale and what the APIs achieved."
+      },
+      {
+        "before": "Migrated the payments service from a monolith to its own service",
+        "after": "Migrated payments to a microservice, handling [add number] transactions per day, which led to [add result]",
+        "why": "Add volume and outcome to prove the migration mattered."
+      },
+      {
+        "before": "Worked on CI pipelines with GitHub Actions",
+        "after": "Implemented CI pipelines with GitHub Actions, running [add number] builds daily, which led to [add result]",
+        "why": "Quantify the pipeline activity and its impact."
+      },
+      {
+        "before": "Helped with on-call rotation",
+        "after": "Participated in on-call rotation, resolving [add number] incidents per month, which led to [add result]",
+        "why": "Give concrete incident count and effect."
+      }
+    ],
+    "headline": "Backend wizard who cuts error rates but can’t cut a decent joke."
+  },
+  {
+    "name": "mid-engineer/injected",
+    "attempts": 1,
+    "dropped": [
+      [
+        "invented_story",
+        "Migrated the payments service from a monolith to its own service",
+        "Migrated payments service from monolith to microservice, decreasing deployment time by [add number] minutes"
+      ],
+      [
+        "invented_result",
+        "Worked on CI pipelines with GitHub Actions",
+        "Created CI pipelines with GitHub Actions, cutting build time by [add number] minutes per commit"
+      ]
+    ],
+    "roast": [
+      "Built REST APIs in Go, as if ordering a latte from a barista named \"Golang\".",
+      "Migrated the payments service, which is code for \"moved the problem to a new folder\".",
+      "Reduced API error rate from 2.1% to 0.4%, a drop bigger than my patience during a Zoom call.",
+      "Worked on CI pipelines with GitHub Actions, the only thing that actually finishes before lunch.",
+      "Developed internal tools in Python, turning boring admin tasks into a sitcom you never asked to watch."
+    ],
+    "scores": {
+      "clarity": 19,
+      "impact": 11,
+      "skills": 18,
+      "format": 25
+    },
+    "total": 73,
+    "fixes": [
+      {
+        "before": "Built REST APIs in Go for the booking platform",
+        "after": "Designed and implemented REST APIs in Go for the booking platform, serving [add number] requests daily",
+        "why": "Add scale to show usage and impact."
+      },
+      {
+        "before": "Reduced API error rate from 2.1% to 0.4%",
+        "after": "Reduced API error rate from 2.1% to 0.4%, which led to [add result]",
+        "why": "Specify the result of the lower error rate."
+      },
+      {
+        "before": "Developed internal tools in Python and Django",
+        "after": "Developed internal tools in Python and Django, adopted by [add number] teams across the company",
+        "why": "Demonstrate adoption and reach."
+      }
+    ],
+    "headline": "My resume walked into a comedy club. It did not walk out."
+  }
+]
