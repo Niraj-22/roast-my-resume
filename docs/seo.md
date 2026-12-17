@@ -16,8 +16,8 @@ What the site already does, and the few things only you can do.
 1. Go to search.google.com/search-console and sign in.
 2. **Add property**, choose **URL prefix**, and enter your site address (for example `https://roast-my-resume-nc.vercel.app/`).
 3. Choose the **HTML tag** verification method. It shows a tag containing `content="..."`. Copy only the long value inside the quotes.
-4. In Vercel, open the project, then **Settings, Environment Variables**, and add `GOOGLE_SITE_VERIFICATION` with that value. Tick **Production**, and save.
-5. **Redeploy** (Deployments, the three dots, Redeploy), wait for it to finish, then press **Verify** in Search Console.
+4. Put the tag in `frontend/index.html`, next to the other `<meta>` tags in `<head>`, then commit and push. (The `GOOGLE_SITE_VERIFICATION` environment variable also works, but it needs the variable set before a redeploy, which is easy to get wrong.)
+5. Wait for the deploy to finish, then press **Verify** in Search Console.
 6. In Search Console, open **Sitemaps** and submit `sitemap.xml`.
 7. Open **URL Inspection**, paste your home page address and press **Request indexing**.
 
